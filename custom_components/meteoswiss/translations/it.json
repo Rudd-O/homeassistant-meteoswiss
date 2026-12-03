@@ -2,7 +2,7 @@
     "issues": {
         "deprecated_yaml": {
             "title": "La configurazione YAML di MeteoSvizzera viene rimossa",
-            "description": "La configurazione di MeteoSvizzera utilizzando YAML viene rimossa.\\n\\nLa tua configurazione YAML esistente è stata importata automaticamente nel pannello di controllo.\\n\\nRimuovi la configurazione svizzera di Meteo dal tuo file configuration.yaml e riavvia Home Assistant per risolvere questo problema."
+            "description": "La configurazione di MeteoSvizzera utilizzando YAML viene rimossa.\n\nLa tua configurazione YAML esistente è stata importata automaticamente nel pannello di controllo.\n\nRimuovi la configurazione svizzera di Meteo dal tuo file configuration.yaml e riavvia Home Assistant per risolvere questo problema."
         },
         "station_no_data": {
             "title": "La stazione meteorologica di MeteoSvizzera sembra essere andata perduta",
@@ -60,7 +60,7 @@
                     "precipitation_station": "Stazione di precipitazioni in tempo reale",
                     "real_time_precipitation_name": "Nomi di entità di precipitazioni in tempo reale"
                 },
-                "description": "La stazione meteorologica in tempo reale viene utilizzata per cercare il meteo attuale alla stazione e fornire loro come sensori. Selezionando la prima opzione della lista, si disattiva i sensori di meteo in tempo reale.\\n\\nSe una stazione meteorologica è selezionata, il campo dei nomi delle entità in tempo reale viene utilizzato per denominare le entità in tempo reale (sensori). Se nessuna stazione è scelta, si ignora il campo dei nomi delle entità in tempo reale.\\n\\n{station_url} elenca le stazioni meteorologiche in tempo reale disponibili.",
+                "description": "La stazione meteorologica in tempo reale viene utilizzata per cercare il meteo attuale alla stazione e fornire loro come sensori. Selezionando la prima opzione della lista, si disattiva i sensori di meteo in tempo reale.\n\nSe una stazione meteorologica è selezionata, il campo dei nomi delle entità in tempo reale viene utilizzato per denominare le entità in tempo reale (sensori). Se nessuna stazione è scelta, si ignora il campo dei nomi delle entità in tempo reale.\n\n{station_url} elenca le stazioni meteorologiche in tempo reale disponibili.",
                 "title": "Meteo in tempo reale"
             },
             "reconfigure": {

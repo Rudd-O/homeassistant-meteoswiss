@@ -2,7 +2,7 @@
     "issues": {
         "deprecated_yaml": {
             "title": "La configuration YAML de MétéoSuisse est en train de être supprimée",
-            "description": "La configuration YAML de MétéoSuisse est en train d'être supprimée.\\n\\nL'importation automatique de votre configuration YAML a été effectuée avec succès dans l'interface utilisateur.\\n\\nSupprimez la configuration MétéoSuisse de votre fichier configuration.yaml et redémarrez Home Assistant pour résoudre ce problème."
+            "description": "La configuration YAML de MétéoSuisse est en train d'être supprimée.\n\nL'importation automatique de votre configuration YAML a été effectuée avec succès dans l'interface utilisateur.\n\nSupprimez la configuration MétéoSuisse de votre fichier configuration.yaml et redémarrez Home Assistant pour résoudre ce problème."
         },
         "station_no_data": {
             "title": "La station météo de MétéoSuisse semble avoir disparu",

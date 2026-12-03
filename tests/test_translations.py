@@ -44,3 +44,10 @@ def test_same_placeholders_as_english(language: str) -> None:
     for key, text in _load(language).items():
         expected = set(re.findall(r"{(\w+)}", ENGLISH[key]))
         assert set(re.findall(r"{(\w+)}", text)) == expected, key
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_no_escaped_line_breaks(language: str) -> None:
+    """A doubly escaped \\n shows as a backslash and an n instead of a break."""
+    for key, text in _load(language).items():
+        assert "\\n" not in text, key
