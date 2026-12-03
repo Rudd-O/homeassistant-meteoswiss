@@ -3,6 +3,13 @@ name: Validate for HACS
 on:
   push:
   pull_request:
+  schedule:
+    # Daily, to notice new requirements of HACS and hassfest.
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   validate-hassfest:
