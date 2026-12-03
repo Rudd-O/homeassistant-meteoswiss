@@ -6,7 +6,6 @@ from decimal import Decimal
 
 from hamsclientfork.client import StationType
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import StateType
@@ -18,7 +17,6 @@ from .const import (
     CONF_REAL_TIME_NAME,
     CONF_REAL_TIME_PRECIPITATION_NAME,
     CONF_STATION,
-    DOMAIN,
     SENSOR_DATA_ID,
     SENSOR_TYPE_CLASS,
     SENSOR_TYPE_ICON,
@@ -26,19 +24,19 @@ from .const import (
     SENSOR_TYPE_UNIT,
     SENSOR_TYPES,
 )
-from .coordinator import MeteoSwissDataUpdateCoordinator
+from .coordinator import MeteoSwissConfigEntry, MeteoSwissDataUpdateCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: MeteoSwissConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up all sensors."""
     _LOGGER.debug("Starting async setup platform for sensor")
-    c: MeteoSwissDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
+    c = entry.runtime_data
 
     if c.weather_station:
         async_add_entities(

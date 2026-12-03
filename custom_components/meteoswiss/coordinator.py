@@ -43,6 +43,9 @@ class MeteoSwissClientResult(ClientResult):
     real_time_precipitation_name: str | None
 
 
+type MeteoSwissConfigEntry = ConfigEntry["MeteoSwissDataUpdateCoordinator"]
+
+
 class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResult]):
     """Class to manage fetching MeteoSwiss data API."""
 

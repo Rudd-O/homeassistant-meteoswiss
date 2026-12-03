@@ -17,7 +17,6 @@ from homeassistant.components.weather import (
     WeatherEntity,
     WeatherEntityFeature,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     UnitOfPressure,
     UnitOfSpeed,
@@ -35,11 +34,11 @@ from .const import (
     CONF_REAL_TIME_NAME,
     CONF_REAL_TIME_PRECIPITATION_NAME,
     CONF_STATION,
-    DOMAIN,
     STATION_URL,
 )
 from .coordinator import (
     MeteoSwissClientResult,
+    MeteoSwissConfigEntry,
     MeteoSwissDataUpdateCoordinator,
 )
 
@@ -50,11 +49,11 @@ INVALID_FORECAST_VALUE = 32767
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: MeteoSwissConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up weather entity."""
-    c: MeteoSwissDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
+    c = entry.runtime_data
     async_add_entities([MeteoSwissWeather(entry.entry_id, c)])
 
 

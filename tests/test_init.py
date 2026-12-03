@@ -23,6 +23,9 @@ async def test_setup_and_unload(hass: HomeAssistant, freezer: object) -> None:
     entry = await setup_entry(hass)
     assert entry.state is ConfigEntryState.LOADED
     assert hass.states.get("weather.solothurn") is not None
+    # Runtime data lives in the entry, not in hass.data.
+    assert entry.runtime_data.postcode == 4500
+    assert DOMAIN not in hass.data
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
@@ -74,7 +77,7 @@ async def test_coordinator_knows_its_entry(
         "homeassistant.helpers.frame.report_usage", wraps=frame.report_usage
     ) as report:
         entry = await setup_entry(hass)
-    coordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
     assert coordinator.config_entry is entry
     # Home Assistant reports coordinators that rely on the context variable.
     assert not any("ContextVar" in str(c.args) for c in report.call_args_list)
