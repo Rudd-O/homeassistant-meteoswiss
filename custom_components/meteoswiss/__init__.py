@@ -1,11 +1,11 @@
 """Lifecycle of MeteoSwiss."""
 
+import asyncio
 import datetime
 import logging
 import time
 from typing import Literal, cast
 
-from async_timeout import timeout
 from hamsclientfork import meteoSwissClient
 from hamsclientfork.client import ClientResult
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
@@ -223,7 +223,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
     async def _async_update_data(self) -> MeteoSwissClientResult:
         """Update data via library."""
         try:
-            async with timeout(15):
+            async with asyncio.timeout(15):
                 data = await self.hass.async_add_executor_job(
                     self.client.get_typed_data,
                 )
