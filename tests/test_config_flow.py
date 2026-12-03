@@ -12,6 +12,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from custom_components.meteoswiss.const import DOMAIN
 
 from .conftest import LOCATIONS
+from .helpers import assert_errors_translated
 
 pytestmark = pytest.mark.usefixtures("meteoswiss_api")
 
@@ -101,6 +102,7 @@ async def test_invalid_postcode(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"postcode": "invalid_postcode"}
+    assert_errors_translated(result)
 
 
 async def test_update_interval_too_low(hass: HomeAssistant) -> None:
@@ -110,3 +112,37 @@ async def test_update_interval_too_low(hass: HomeAssistant) -> None:
         {"postcode": "4500", "forecast_name": "Solothurn", "update_interval": 0},
     )
     assert result["errors"] == {"update_interval": "update_interval_too_low"}
+    assert_errors_translated(result)
+
+
+@pytest.mark.parametrize(
+    ("latitude", "longitude", "errors"),
+    [
+        (91.0, 7.5, {"latitude": "lat"}),
+        (47.2, -181.0, {"longitude": "lon"}),
+        (-91.0, 181.0, {"latitude": "lat", "longitude": "lon"}),
+    ],
+)
+async def test_invalid_position(
+    hass: HomeAssistant, latitude: float, longitude: float, errors: dict[str, str]
+) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"latitude": latitude, "longitude": longitude}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "user"
+    assert result["errors"] == errors
+    assert_errors_translated(result)
+
+
+async def test_empty_forecast_name(hass: HomeAssistant) -> None:
+    result = await _start(hass, 47.2088, 7.5323)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {"postcode": "4500", "forecast_name": "  ", "update_interval": 5},
+    )
+    assert result["errors"] == {"forecast_name": "forecast_name_empty"}
+    assert_errors_translated(result)

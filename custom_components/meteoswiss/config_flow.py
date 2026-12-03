@@ -78,9 +78,9 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
         errors = {}
         if user_input is not None:
             if user_input[CONF_LAT] > 90 or user_input[CONF_LAT] < -90:
-                errors["lat"] = "latitude_error"
+                errors[CONF_LAT] = "lat"
             if user_input[CONF_LON] > 180 or user_input[CONF_LON] < -180:
-                errors["lon"] = "longitude_error"
+                errors[CONF_LON] = "lon"
             schema = data_schema(user_input[CONF_LAT], user_input[CONF_LON])
         else:
             schema = data_schema(
@@ -146,7 +146,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
             if not re.match(r"^\d{4}$", str(user_input[CONF_POSTCODE])):
                 errors[CONF_POSTCODE] = "invalid_postcode"
             if not str(user_input[CONF_FORECAST_NAME]).strip():
-                errors[CONF_FORECAST_NAME] = "real_time_name_empty"
+                errors[CONF_FORECAST_NAME] = "forecast_name_empty"
             # check if the station name is 3 character
             if user_input[CONF_UPDATE_INTERVAL] < 1:
                 errors[CONF_UPDATE_INTERVAL] = "update_interval_too_low"
