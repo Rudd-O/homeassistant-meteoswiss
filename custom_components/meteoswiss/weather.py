@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import pprint
 
 from hamsclientfork.client import CurrentCondition
 from homeassistant.components.weather import (
@@ -62,37 +61,12 @@ async def async_setup_entry(
 def condition_name_to_first_value(
     condition: None | list[CurrentCondition], name: str
 ) -> float | None:
-    if not condition:
-        # Real-time weather station provides no data.
-        _LOGGER.debug("Current condition is empty for all stations: %s", condition)
-        return None
-    for n, row in enumerate(condition):
-        try:
-            value = row[name]  # type:ignore[literal-required]
-        except Exception:
-            _LOGGER.exception(
-                "Current condition %s (%s) has no value for %s", n, row, name
-            )
-            continue
-        if value is None or value == "-":
-            _LOGGER.debug(
-                "Value %s of current condition %s (%s) is %s, so not available",
-                name,
-                n,
-                row,
-                value,
-            )
-            continue
-        try:
-            return float(value)
-        except Exception:
-            _LOGGER.exception(
-                "Error converting %s to float for condition in row %s (%s)",
-                value,
-                n,
-                row,
-            )
-            continue
+    """Return the first measurement of a column the stations reported."""
+    for row in condition or []:
+        value = row.get(name)
+        if value is not None:
+            return float(value)  # type:ignore[arg-type]
+    _LOGGER.debug("No station reported %s: %s", name, condition)
     return None
 
 
@@ -206,39 +180,25 @@ class MeteoSwissWeather(MeteoSwissEntity, WeatherEntity):
             symbolId = replacement
         else:
             self._invalid_legacy_icon_logged = False
-        try:
-            cond: str | None = (
-                str(CODE_TO_CONDITION_MAP.get(symbolId, ("", None))[0]) or None
-            )
-            if cond is None:
-                _LOGGER.error(
-                    "MeteoSwiss returned no recognized current-weather icon: %r",
-                    symbolId,
-                )
-                return None
-            _LOGGER.debug(
-                "Current symbol is %s, condition is: %s",
-                symbolId,
-                cond,
-            )
-            return cond
-        except TypeError as exc:
+        cond: str | None = (
+            str(CODE_TO_CONDITION_MAP.get(symbolId, ("", None))[0]) or None
+        )
+        if cond is None:
             _LOGGER.error(
-                "Expected an int, not %r, to decide on the forecast icon: %s",
+                "MeteoSwiss returned no recognized current-weather icon: %r",
                 symbolId,
-                exc,
             )
-            _LOGGER.error("Forecast data: %r", self._forecastData)
             return None
+        _LOGGER.debug("Current symbol is %s, condition is: %s", symbolId, cond)
+        return cond
 
     def _daily_forecast(self) -> list[Forecast] | None:
         if not self._forecastData:
             return None
         fcdata_out: list[Forecast] = []
-        # Skip the first element - it's the forecast for the current day
-        try:
-            for forecast in self._forecastData["regionForecast"]:
-                data_out: Forecast = {
+        for forecast in self._forecastData["regionForecast"]:
+            fcdata_out.append(
+                {
                     ATTR_FORECAST_TIME: forecast["dayDate"],
                     ATTR_FORECAST_NATIVE_TEMP_LOW: forecast["temperatureMin"],
                     ATTR_FORECAST_NATIVE_TEMP: forecast["temperatureMax"],
@@ -248,14 +208,7 @@ class MeteoSwissWeather(MeteoSwissEntity, WeatherEntity):
                     or None,
                     ATTR_FORECAST_NATIVE_PRECIPITATION: forecast["precipitation"],
                 }
-                fcdata_out.append(data_out)
-        except Exception as e:
-            _LOGGER.exception(
-                "Error while converting daily forecast: %s\nForecast data: %s",
-                e,
-                pprint.pformat(self._forecastData["regionForecast"]),
             )
-            raise
         _LOGGER.debug("Daily forecast has %d items", len(fcdata_out))
         return fcdata_out
 
@@ -263,7 +216,6 @@ class MeteoSwissWeather(MeteoSwissEntity, WeatherEntity):
         if not self._forecastData:
             return None
         fcdata_out: list[Forecast] = []
-        # Skip the first element - it's the forecast for the current day
         now = dt_util.utcnow()
         forecast_data = self._forecastData["regionHourlyForecast"]
         biggers = [f["time"] > now for f in forecast_data]
@@ -271,10 +223,10 @@ class MeteoSwissWeather(MeteoSwissEntity, WeatherEntity):
             idx = biggers.index(True)
         except ValueError:  # every hour of the forecast is in the past
             return fcdata_out
-        try:
-            # Start with the hour in progress, if the data covers it.
-            for forecast in forecast_data[max(idx - 1, 0) :]:
-                data_out: Forecast = {
+        # Start with the hour in progress, if the data covers it.
+        for forecast in forecast_data[max(idx - 1, 0) :]:
+            fcdata_out.append(
+                {
                     ATTR_FORECAST_TIME: forecast["time"]
                     .isoformat("T")
                     .partition("+")[0]
@@ -283,14 +235,7 @@ class MeteoSwissWeather(MeteoSwissEntity, WeatherEntity):
                     ATTR_FORECAST_NATIVE_TEMP: forecast["temperatureMax"],
                     ATTR_FORECAST_NATIVE_PRECIPITATION: forecast["precipitationMax"],
                 }
-                fcdata_out.append(data_out)
-        except Exception as e:
-            _LOGGER.exception(
-                "Error while converting hourly forecast: %s\nForecast data: %s",
-                e,
-                pprint.pformat(self._forecastData["regionHourlyForecast"]),
             )
-            raise
         _LOGGER.debug("Hourly forecast has %d items", len(fcdata_out))
         return fcdata_out
 
