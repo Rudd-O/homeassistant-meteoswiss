@@ -6,15 +6,15 @@
         },
         "station_no_data": {
             "title": "Una estación meteorológica de tiempo real parece estar ausente",
-            "description": "La estación de tiempo real que se usa en MeteoSwiss ({station}) parece ya no ofrecer datos.\n\nDe momento, la única reparación posible es remover esta integración y volver a agregarla, seleccionando una nueva estación meteorológica.\n\nHasta que esta reparación sea efectuada, sus sensores y el estado del tiempo actual aparecerán como no disponibles."
+            "description": "La estación de tiempo real que se usa en MeteoSwiss ({station}) parece ya no ofrecer datos.\n\nPara repararlo, abra la integración MeteoSwiss, elija **Reconfigurar** en el menú de la entrada y seleccione otra estación en tiempo real. Los sensores conservan sus ID de entidad.\n\nHasta que esta reparación sea efectuada, sus sensores y el estado del tiempo actual aparecerán como no disponibles."
         },
         "postcode_no_data": {
             "title": "MeteoSwiss parece no proveer pronósticos para el código postal",
-            "description": "El código postal {postcode} no tiene ningún pronóstico disponible.\n\nDe momento, la única reparación posible es remover esta integración y volver a agregarla, seleccionando un nuevo código postal.\n\nHasta que esta reparación sea efectuada, el pronóstico aparecerá como no disponible."
+            "description": "El código postal {postcode} no tiene ningún pronóstico disponible.\n\nPara repararlo, abra la integración MeteoSwiss, elija **Reconfigurar** en el menú de la entrada e introduzca otro código postal. La entidad del clima conserva su ID.\n\nHasta que esta reparación sea efectuada, el pronóstico aparecerá como no disponible."
         },
         "improperly_configured": {
             "title": "La integración MeteoSwiss no está correctamente configurada",
-            "description": "La integración MeteoSwiss con ID {entry_id} no está correctamente configurada.\n\nPor favor elimine esa entrada de configuración y vuelva a recrearla."
+            "description": "La integración MeteoSwiss con ID {entry_id} no está correctamente configurada: no tiene nombre.\n\nPara repararlo, abra la integración MeteoSwiss, elija **Reconfigurar** en el menú de la entrada e introduzca un nombre para el pronóstico."
         }
     },
     "config": {
@@ -79,7 +79,7 @@
     },
     "exceptions": {
         "improperly_configured": {
-            "message": "La entrada de configuración {entry_id} no tiene nombre; elimínela y configure MeteoSuiza de nuevo"
+            "message": "La entrada de configuración {entry_id} no tiene nombre; reconfigúrela e introduzca un nombre para el pronóstico"
         },
         "update_failed": {
             "message": "Error al obtener los datos de MeteoSuiza: {error}"

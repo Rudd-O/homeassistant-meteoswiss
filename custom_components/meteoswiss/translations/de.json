@@ -6,15 +6,15 @@
         },
         "station_no_data": {
             "title": "MeteoSwiss-Wetterstation scheint nicht mehr verfügbar zu sein",
-            "description": "Die Echtzeit-Wetterstation, die MeteoSwiss verwendet ({station}), liefert keine Daten mehr.\n\nAktuell besteht die einzige Lösung darin, die MeteoSwiss-Integration zu entfernen und wieder hinzuzufügen und dabei eine neue Echtzeit-Wetterstation auszuwählen.\n\nBis diese Reparatur durchgeführt wurde, werden alle Echtzeit-Wettersensoren und -berichte dieser Station als nicht verfügbar angezeigt."
+            "description": "Die Echtzeit-Wetterstation, die MeteoSwiss verwendet ({station}), liefert keine Daten mehr.\n\nÖffne zur Behebung die MeteoSwiss-Integration, wähle im Menü des Eintrags **Neu konfigurieren** und eine andere Echtzeit-Station. Die Sensoren behalten ihre Entity-IDs.\n\nBis diese Reparatur durchgeführt wurde, werden alle Echtzeit-Wettersensoren und -berichte dieser Station als nicht verfügbar angezeigt."
         },
         "postcode_no_data": {
             "title": "MeteoSwiss scheint keine Prognosen für diese Postleitzahl bereitzustellen",
-            "description": "Für die Postleitzahl {postcode} scheint keine Prognose verfügbar zu sein.\n\nAktuell besteht die einzige Lösung darin, die MeteoSwiss-Integration zu entfernen und wieder hinzuzufügen und dabei eine neue Postleitzahl auszuwählen.\n\nBis diese Reparatur durchgeführt wurde, wird die Prognose als nicht verfügbar angezeigt."
+            "description": "Für die Postleitzahl {postcode} scheint keine Prognose verfügbar zu sein.\n\nÖffne zur Behebung die MeteoSwiss-Integration, wähle im Menü des Eintrags **Neu konfigurieren** und gib eine andere Postleitzahl ein. Die Wetter-Entity behält ihre Entity-ID.\n\nBis diese Reparatur durchgeführt wurde, wird die Prognose als nicht verfügbar angezeigt."
         },
         "improperly_configured": {
             "title": "MeteoSwiss-Integration ist nicht korrekt konfiguriert",
-            "description": "Die MeteoSwiss-Integration mit der Eintrags-ID {entry_id} ist nicht korrekt konfiguriert.\n\nBitte entferne deinen Konfigurationseintrag und erstelle ihn erneut."
+            "description": "Die MeteoSwiss-Integration mit der Eintrags-ID {entry_id} ist nicht korrekt konfiguriert: Sie hat keinen Namen.\n\nÖffne zur Behebung die MeteoSwiss-Integration, wähle im Menü des Eintrags **Neu konfigurieren** und gib einen Namen für die Prognose ein."
         }
     },
     "config": {
@@ -79,7 +79,7 @@
     },
     "exceptions": {
         "improperly_configured": {
-            "message": "Der Konfigurationseintrag {entry_id} hat keinen Namen; entferne ihn und richte MeteoSchweiz neu ein"
+            "message": "Der Konfigurationseintrag {entry_id} hat keinen Namen; konfiguriere ihn neu und gib einen Namen für die Prognose ein"
         },
         "update_failed": {
             "message": "Fehler beim Abrufen der Daten von MeteoSchweiz: {error}"

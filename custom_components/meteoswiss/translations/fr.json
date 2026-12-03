@@ -6,15 +6,15 @@
         },
         "station_no_data": {
             "title": "La station météo de MétéoSuisse semble avoir disparu",
-            "description": "La station météo en temps réel de MétéoSuisse, qui utilise ({station}), n'offre plus de données.\\n\\nActuellement, la seule possibilité de réparation consiste à supprimer et à re-ajouter l'intégration MétéoSuisse, tout en sélectionnant une nouvelle station météo en temps réel.\\n\\nJusqu'à ce que cette réparation soit effectuée, tous les capteurs météo et les rapports provenant de cette station afficheront comme indisponibles."
+            "description": "La station météo en temps réel utilisée par MétéoSuisse ({station}) n'offre plus de données.\n\nPour corriger cela, ouvrez l'intégration MétéoSuisse, choisissez **Reconfigurer** dans le menu de l'entrée et sélectionnez une autre station en temps réel. Les capteurs conservent leurs identifiants d'entité.\n\nJusqu'à ce que cette correction soit effectuée, tous les capteurs météo et les rapports provenant de cette station s'afficheront comme indisponibles."
         },
         "postcode_no_data": {
             "title": "MétéoSuisse semble ne pas fournir de prévisions pour le code postal",
-            "description": "Le code postal {postcode} ne semble pas avoir de prévision disponible.\n\nActuellement, la seule correction possible consiste à supprimer et à ré-ajouter l'intégration MétéoSuisse, en sélectionnant un nouveau code postal.\n\nJusqu'à ce que cette correction soit effectuée, les prévisions apparaîtront comme indisponibles."
+            "description": "Le code postal {postcode} ne semble pas avoir de prévision disponible.\n\nPour corriger cela, ouvrez l'intégration MétéoSuisse, choisissez **Reconfigurer** dans le menu de l'entrée et saisissez un autre code postal. L'entité météo conserve son identifiant.\n\nJusqu'à ce que cette correction soit effectuée, les prévisions apparaîtront comme indisponibles."
         },
         "improperly_configured": {
             "title": "L'intégration de MétéoSuisse est mal configurée",
-            "description": "L'intégration de MétéoSuisse avec l'ID d'entrée {entry_id} n'est pas correctement configurée.\\n\\nVeuillez supprimer votre entrée de configuration et la recréer."
+            "description": "L'intégration MétéoSuisse avec l'ID d'entrée {entry_id} n'est pas correctement configurée : elle n'a pas de nom.\n\nPour corriger cela, ouvrez l'intégration MétéoSuisse, choisissez **Reconfigurer** dans le menu de l'entrée et saisissez un nom pour les prévisions."
         }
     },
     "config": {
@@ -79,7 +79,7 @@
     },
     "exceptions": {
         "improperly_configured": {
-            "message": "L'entrée de configuration {entry_id} n'a pas de nom ; supprimez-la et configurez à nouveau MétéoSuisse"
+            "message": "L'entrée de configuration {entry_id} n'a pas de nom ; reconfigurez-la et saisissez un nom pour les prévisions"
         },
         "update_failed": {
             "message": "Erreur lors de la récupération des données de MétéoSuisse : {error}"

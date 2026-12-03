@@ -6,15 +6,15 @@
         },
         "station_no_data": {
             "title": "Meteo Stazione meteorologica svizra para dad esser sparida",
-            "description": "La staziun da meteorologia a temp real MeteoSvizra nizzegia ({station}) na porscha naginas datas pli.\n\nCitads Actualmain cumpiglia la suletta pussaivladad da reparar l'integraziun da MeteoSvizra, tschernind ina nova staziun da meteorologia per propi.\n\n Fin che questa reparatura è fatga vegnan a mussar tut ils sensurs da l'aura reals e tut las reportaschas che derivan da questa staziun sco betg disponiblas."
+            "description": "La staziun meteorologica en temp real che MeteoSvizra dovra ({station}) na porscha naginas datas pli.\n\nPer reparar quai, avra l'integraziun da MeteoSvizra, tscherna **Reconfigurar** en il menu da l'endataziun e tscherna in'autra staziun en temp real. Ils sensurs mantegnan lur IDs d'entitad.\n\nFin che questa reparatura è fatga, vegnan tut ils sensurs e rapports da questa staziun mussads sco betg disponibels."
         },
         "postcode_no_data": {
             "title": "MeteoSwiss appears not to provide forecasts for postal code",
-            "description": "The postal code {postcode} does not appear to have any forecast available.\n\nCurrently, the only repair possible involves removing and re-adding the MeteoSwiss integration, selecting a new post code.\n\nUntil this repair is made, the forecast will show as unavailable."
+            "description": "Per il numer postal {postcode} na para nagina prognosa dad esser disponibla.\n\nPer reparar quai, avra l'integraziun da MeteoSvizra, tscherna **Reconfigurar** en il menu da l'endataziun ed endatescha in auter numer postal. L'entitad da l'aura mantegna sia ID.\n\nFin che questa reparatura è fatga, vegn la prognosa mussada sco betg disponibla."
         },
         "improperly_configured": {
             "title": "Meteo Integraziun svizra da configuraziun sbagliada",
-            "description": "L'integraziun da MeteoSvizra cun la data d'entrada {entry_id} vegn configurada en moda abusiva.\n\nPlei per plaschair stizzar Vossa entrada da configuraziun e la reconstruir."
+            "description": "L'integraziun da MeteoSvizra cun l'ID d'endataziun {entry_id} n'è betg configurada correctamain: ella n'ha nagin num.\n\nPer reparar quai, avra l'integraziun da MeteoSvizra, tscherna **Reconfigurar** en il menu da l'endataziun ed endatescha in num per la prognosa."
         }
     },
     "config": {
@@ -79,7 +79,7 @@
     },
     "exceptions": {
         "improperly_configured": {
-            "message": "L'endataziun da configuraziun {entry_id} n'ha nagin num; stizzai ella e configurai danovamain MeteoSvizra"
+            "message": "L'endataziun da configuraziun {entry_id} n'ha nagin num; reconfigurescha ella ed endatescha in num per la prognosa"
         },
         "update_failed": {
             "message": "Errur cun retschaiver las datas da MeteoSvizra: {error}"

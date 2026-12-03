@@ -6,15 +6,15 @@
         },
         "station_no_data": {
             "title": "Værstatonen for MeteoSveits ser ut til å være gått",
-            "description": "Den sanntids værstasjonen MeteoSveits bruker ({station}) skiller ikke lenger ut data.\n\nFor tiden er det bare mulig å løse dette ved å fjerne og gjeninnføre MeteoSveits-integreringen, velge en ny sanntids værstasjon.\n\nIndtil dette løses, vil alle sanntids- og sensorenheter og rapporter som kommer fra denne stasjonen vises som uoppløselige."
+            "description": "Sanntidsværstasjonen MeteoSveits bruker ({station}) leverer ikke lenger data.\n\nFor å rette dette, åpne MeteoSveits-integrasjonen, velg **Rekonfigurer** i menyen til oppføringen og velg en annen sanntidsstasjon. Sensorene beholder entitets-ID-ene sine.\n\nInntil dette er rettet, vises alle sanntidssensorer og rapporter fra denne stasjonen som utilgjengelige."
         },
         "postcode_no_data": {
             "title": "MeteoSveits viser ikke noen forutseigelser for postnummer",
-            "description": "Postnummer {postcode} ser ut til å ha ingen forutseigelser tilgjengelig.\n\nNåværende, den eneste reparasjon mulig består i å fjerne og gjeninnstille integreringen MeteoSveits, velge et nytt postnummer.\n\nInntil denne reparasjon er gjennomført, vil forutseigelser vise seg som uaktuell."
+            "description": "Postnummer {postcode} ser ikke ut til å ha noe værvarsel tilgjengelig.\n\nFor å rette dette, åpne MeteoSveits-integrasjonen, velg **Rekonfigurer** i menyen til oppføringen og skriv inn et annet postnummer. Værentiteten beholder entitets-ID-en sin.\n\nInntil dette er rettet, vises værvarselet som utilgjengelig."
         },
         "improperly_configured": {
             "title": "Integrasjonsfellet for MeteoSveits er ikke konfigurert korrekt",
-            "description": "MeteoSveits-integreringen med entry ID {entry_id} er ikke konfigurert korrekt.\n\nVennligst fjern din konfigurasjon og skap den på nytt."
+            "description": "MeteoSveits-integrasjonen med oppførings-ID {entry_id} er ikke riktig konfigurert: den har ikke noe navn.\n\nFor å rette dette, åpne MeteoSveits-integrasjonen, velg **Rekonfigurer** i menyen til oppføringen og skriv inn et navn for værvarselet."
         }
     },
     "config": {
@@ -79,7 +79,7 @@
     },
     "exceptions": {
         "improperly_configured": {
-            "message": "Konfigurasjonsoppføringen {entry_id} har ikke noe navn; fjern den og sett opp MeteoSveits på nytt"
+            "message": "Konfigurasjonsoppføringen {entry_id} har ikke noe navn; rekonfigurer den og skriv inn et navn for værvarselet"
         },
         "update_failed": {
             "message": "Feil ved henting av data fra MeteoSveits: {error}"

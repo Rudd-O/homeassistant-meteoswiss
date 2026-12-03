@@ -6,15 +6,15 @@
         },
         "station_no_data": {
             "title": "MeteoSwiss weather station appears to be gone",
-            "description": "The real-time weather station MeteoSwiss is using ({station}) is no longer offering data.\n\nCurrently, the only repair possible involves removing and re-adding the MeteoSwiss integration, selecting a new real-time weather station.\n\nUntil this repair is made, all real-time weather sensors and reports coming from this station will show as unavailable."
+            "description": "The real-time weather station MeteoSwiss is using ({station}) is no longer offering data.\n\nTo repair this, open the MeteoSwiss integration, choose **Reconfigure** in the menu of the entry and select another real-time station. The sensors keep their entity IDs.\n\nUntil this repair is made, all real-time weather sensors and reports coming from this station will show as unavailable."
         },
         "postcode_no_data": {
             "title": "MeteoSwiss appears not to provide forecasts for postal code",
-            "description": "The postal code {postcode} does not appear to have any forecast available.\n\nCurrently, the only repair possible involves removing and re-adding the MeteoSwiss integration, selecting a new post code.\n\nUntil this repair is made, the forecast will show as unavailable."
+            "description": "The postal code {postcode} does not appear to have any forecast available.\n\nTo repair this, open the MeteoSwiss integration, choose **Reconfigure** in the menu of the entry and enter another postal code. The weather entity keeps its entity ID.\n\nUntil this repair is made, the forecast will show as unavailable."
         },
         "improperly_configured": {
             "title": "MeteoSwiss integration improperly configured",
-            "description": "The MeteoSwiss integration with entry ID {entry_id} is improperly configured.\n\nPlease remove your configuration entry and recreate it."
+            "description": "The MeteoSwiss integration with entry ID {entry_id} is improperly configured: it has no name.\n\nTo repair this, open the MeteoSwiss integration, choose **Reconfigure** in the menu of the entry and enter a forecast name."
         }
     },
     "config": {
@@ -79,7 +79,7 @@
     },
     "exceptions": {
         "improperly_configured": {
-            "message": "The configuration entry {entry_id} has no name; remove it and set up MeteoSwiss again"
+            "message": "The configuration entry {entry_id} has no name; reconfigure it and enter a forecast name"
         },
         "update_failed": {
             "message": "Error fetching data from MeteoSwiss: {error}"

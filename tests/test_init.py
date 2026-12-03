@@ -96,7 +96,7 @@ async def test_entry_without_name_explains_the_error(hass: HomeAssistant) -> Non
     assert entry.state is ConfigEntryState.SETUP_ERROR
     assert entry.reason == (
         "The configuration entry BROKEN has no name; "
-        "remove it and set up MeteoSwiss again"
+        "reconfigure it and enter a forecast name"
     )
     assert ir.async_get(hass).async_get_issue(
         DOMAIN, f"BROKEN_improperly_configured_{DOMAIN}"

@@ -6,15 +6,15 @@
         },
         "station_no_data": {
             "title": "La stazione meteorologica di MeteoSvizzera sembra essere andata perduta",
-            "description": "La stazione meteorologica di MeteoSvizzera utilizzando ({station}) non offre più dati.\\n\\nAttualmente, l'unico riparazione possibile prevede la rimozione e la riacquisizione dell'integrazione di MeteoSvizzera, selezionando una nuova stazione meteorologica in tempo reale.\\n\\nFino a che questa riparazione non sia effettuata, tutti i sensori e le relazioni meteorologici in tempo reale provenienti da questa stazione mostreranno come indisponibili."
+            "description": "La stazione meteorologica in tempo reale usata da MeteoSvizzera ({station}) non offre più dati.\n\nPer risolvere, apri l'integrazione MeteoSvizzera, scegli **Riconfigura** nel menu della voce e seleziona un'altra stazione in tempo reale. I sensori mantengono i loro ID entità.\n\nFinché questa riparazione non sarà effettuata, tutti i sensori e i rapporti meteorologici in tempo reale di questa stazione risulteranno non disponibili."
         },
         "postcode_no_data": {
             "title": "MeteoSvizzera sembra non fornire previsioni per il codice di avviamento",
-            "description": "Il codice di avviamento {postcode} sembra non avere alcuna previsione disponibile.\n\nAttualmente, l'unica correzione possibile consiste nell'eliminare e riacquisire l'integrazione MeteoSvizzera, selezionando un nuovo codice di avviamento.\n\nFinché questa correzione non è stata eseguita, la previsione mostrerà come indisponibile."
+            "description": "Il codice postale {postcode} sembra non avere alcuna previsione disponibile.\n\nPer risolvere, apri l'integrazione MeteoSvizzera, scegli **Riconfigura** nel menu della voce e inserisci un altro codice postale. L'entità meteo mantiene il suo ID.\n\nFinché questa correzione non sarà eseguita, la previsione risulterà non disponibile."
         },
         "improperly_configured": {
             "title": "L'integrazione di MeteoSvizzera non è configurata correttamente",
-            "description": "L'integrazione di MeteoSvizzera con ID di inserimento {entry_id} non è configurata correttamente.\\n\\nPer favore, rimuovi il tuo entry di configurazione e ricrearlo."
+            "description": "L'integrazione MeteoSvizzera con ID voce {entry_id} non è configurata correttamente: non ha un nome.\n\nPer risolvere, apri l'integrazione MeteoSvizzera, scegli **Riconfigura** nel menu della voce e inserisci un nome per la previsione."
         }
     },
     "config": {
@@ -79,7 +79,7 @@
     },
     "exceptions": {
         "improperly_configured": {
-            "message": "La voce di configurazione {entry_id} non ha un nome; rimuovila e configura di nuovo MeteoSvizzera"
+            "message": "La voce di configurazione {entry_id} non ha un nome; riconfigurala e inserisci un nome per la previsione"
         },
         "update_failed": {
             "message": "Errore durante il recupero dei dati da MeteoSvizzera: {error}"
