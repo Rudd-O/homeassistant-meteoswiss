@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import socket
+from collections.abc import AsyncGenerator
+from unittest.mock import patch
 
 import pytest
+import pytest_socket
+from aiohttp import ThreadedResolver
 from homeassistant import config_entries
 from homeassistant.components.weather import (
     DOMAIN as WEATHER_DOMAIN,
@@ -15,12 +20,34 @@ from homeassistant.components.weather import (
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from pytest_homeassistant_custom_component import plugins
 
 from custom_components.meteoswiss.const import DOMAIN
 
 from .conftest import LOCATIONS
 
-pytestmark = [pytest.mark.live, pytest.mark.usefixtures("socket_enabled")]
+pytestmark = [
+    pytest.mark.live,
+    pytest.mark.usefixtures("socket_enabled", "real_resolver"),
+]
+
+
+@pytest.fixture
+async def real_resolver(monkeypatch: pytest.MonkeyPatch) -> AsyncGenerator[None]:
+    """Resolve host names for the real aiohttp session of Home Assistant.
+
+    The test plugin blocks DNS and connections to other hosts than localhost,
+    and shares one resolver across the event loops of all tests.
+    """
+    monkeypatch.setattr(socket, "getaddrinfo", plugins._real_getaddrinfo)
+    monkeypatch.setattr(socket.socket, "connect", pytest_socket._true_connect)
+    resolver = ThreadedResolver()
+    resolver.real_close = resolver.close  # type: ignore[attr-defined]
+    with patch(
+        "homeassistant.helpers.aiohttp_client._async_make_resolver",
+        return_value=resolver,
+    ):
+        yield
 
 
 @pytest.mark.parametrize("location", sorted(LOCATIONS))
