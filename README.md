@@ -89,7 +89,7 @@ Now you are ready to add one or more instances of the integration.
 
 ![enter image description here](https://github.com/Rudd-O/homeassistant-meteoswiss/raw/master/docs/devicesservices.png)
 
-- Than add a new integration:
+- Then add a new integration:
 
 ![enter image description here](https://github.com/Rudd-O/homeassistant-meteoswiss/raw/master/docs/add.png)
   
@@ -121,8 +121,64 @@ Now you are ready to add one or more instances of the integration.
 
 ![enter image description here](https://github.com/Rudd-O/homeassistant-meteoswiss/raw/master/docs/addedandworking.png)
 
-If you are not happy with the settings, in a future release you
-will be able to update them.
+## Changing the settings
+
+In *Settings → Devices & services → MeteoSwiss*, every entry has these
+choices:
+
+* **Configure** changes the update interval.
+* **Reconfigure** (in the three-dots menu) changes the postal code, the
+  forecast name, the real-time stations and their names.  The entities
+  keep their entity IDs and history and get their data from the new
+  stations; the sensors of a station you deselect are removed.
+
+You do not need to delete and re-add an entry to change it.
+
+## Entities and devices
+
+Every entry creates a *device* for the forecast and one for each
+real-time station:
+
+| Device | Entities |
+|---|---|
+| Forecast (named after the forecast name) | `weather.<forecast name>`: current condition, daily and hourly forecasts |
+| Weather station (named after the real-time name) | 12 sensors: temperature, 10 minute rain, 10 minute sun, sun irradiation, humidity, dew point, wind direction, wind speed, wind speed max, pressure, pressure QFF, pressure QNH |
+| Precipitation station | the same 12 sensors; most precipitation stations only measure rain |
+
+The entity IDs are in English whatever the language of Home Assistant,
+e.g. `sensor.grenchen_temperature`; the names shown are translated.
+
+## Data updates
+
+The integration polls MeteoSwiss every five minutes, or at the
+interval you configure.  The stations measure every ten minutes and
+MeteoSwiss publishes the measurements some minutes later; the forecast
+is updated by MeteoSwiss several times a day.  An interval below five
+minutes adds load without fresher data.
+
+When MeteoSwiss cannot be reached, all entities of the entry become
+unavailable, and one message is logged until the service is back.
+A sensor is also unavailable while its station does not report its
+measurement (for instance sunshine at a precipitation station).
+
+## Known limitations
+
+* Forecasts exist only for Swiss postal codes; the forecast is the
+  one MeteoSwiss provides for the area of the postal code.
+* Only the automatic stations of MeteoSwiss are offered, not those of
+  partner networks.
+* If a station stops reporting for an hour, or a postal code has no
+  forecast for an hour, a repair issue tells you to reconfigure the
+  entry.
+
+## Removal
+
+1. Go to *Settings → Devices & services → MeteoSwiss*.
+2. In the three-dots menu of each entry, choose *Delete*.
+3. If you had configured MeteoSwiss in `configuration.yaml`, remove that
+   configuration, or it will be imported again at the next start.
+4. Optionally, remove the integration from HACS and restart Home
+   Assistant.
 
 ## How to create a sensor that has the weather forecast data
 
@@ -198,8 +254,13 @@ In case of problem with the integration, please open an issue on
 [this repository](https://github.com/Rudd-O/homeassistant-meteoswiss)
 explaining the issue and attaching the logs in debug mode.
 
+Please attach the diagnostics of the entry: in *Settings → Devices &
+services → MeteoSwiss*, choose *Download diagnostics* in the three-dots
+menu of the entry.  Your postal code and the names you chose are
+removed from them.
+
 To obtain logs, activate the component debug log in your
-`configuration.yaml`, and restarting Home Assistant:
+`configuration.yaml`, and restart Home Assistant:
 
 ```YAML
 logger:
@@ -225,9 +286,9 @@ logger:
   the real-time weather sensors provided by the integration don't update,
   and errors on the log appear frequently regarding this issue.  This is caused
   by an older version of the code letting people configure precipitation stations
-  as if they were weather stations.  This is no longer possible, but if you
-  have this issue, you'll have to upgrade this integration, delete the configuration
-  and re-add it — the erroneous station no longer will appear as an option.
+  as if they were weather stations.  This is no longer possible; if you
+  have this issue, upgrade this integration and choose another station with
+  *Reconfigure* — the erroneous station no longer appears as an option.
 * When you upgrade, a number of entities will be created, and a number of other
   entities will be orphaned.  The recommended upgrade path is to delete the
   existing integration, upgrade, restart Home Assistant, and re-add the integration.
