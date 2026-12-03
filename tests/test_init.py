@@ -140,3 +140,17 @@ def test_manifest_names_the_library_logger() -> None:
             module.__name__ == logger or module.__name__.startswith(logger + ".")
             for logger in manifest["loggers"]
         )
+
+
+def test_requirements_are_pinned() -> None:
+    """A new release of a dependency is only installed with a new version."""
+    from packaging.requirements import Requirement
+
+    manifest = json.loads(
+        (
+            Path(__file__).parent.parent / "custom_components/meteoswiss/manifest.json"
+        ).read_text()
+    )
+    for requirement in map(Requirement, manifest["requirements"]):
+        (specifier,) = requirement.specifier
+        assert specifier.operator == "==", requirement

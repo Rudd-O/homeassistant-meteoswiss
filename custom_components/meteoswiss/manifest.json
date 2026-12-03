@@ -14,8 +14,7 @@
     ],
     "quality_scale": "silver",
     "requirements": [
-        "hamsclientfork>=0.3.0",
-        "geopy>=2.0"
+        "hamsclientfork==0.3.0"
     ],
     "version": "1.4.0"
 }
