@@ -39,6 +39,50 @@ NO_STATION = "No real-time weather station"
 NO_PRECIPITATION_STATION = "No real-time precipitation station"
 
 
+def _validate_stations(
+    user_input: dict[str, Any],
+    weather_stations: dict[str, str],
+    precipitation_stations: dict[str, str],
+    errors: dict[str, str],
+) -> tuple[str | None, str | None, str | None, str | None]:
+    """Check the chosen stations and their names.
+
+    Return weather station, its name, precipitation station and its name;
+    None for a station that is not used.  Problems are added to errors.
+    """
+    weather_station = weather_stations.get(user_input[CONF_STATION])
+    real_time_weather_name = None
+    if weather_station is None:
+        errors[CONF_STATION] = "invalid_station_name"
+    elif weather_station:
+        real_time_weather_name = user_input.get(CONF_REAL_TIME_NAME, "").strip()
+        if not real_time_weather_name:
+            errors[CONF_REAL_TIME_NAME] = "empty_name"
+        # Weather station codes have three characters.
+        if not re.match(r"^\w{3}$", weather_station):
+            errors[CONF_STATION] = "invalid_station_name"
+    precipitation_station = precipitation_stations.get(
+        user_input[CONF_PRECIPITATION_STATION]
+    )
+    real_time_precipitation_name = None
+    if precipitation_station is None:
+        errors[CONF_PRECIPITATION_STATION] = "invalid_station_name"
+    elif precipitation_station:
+        # Precipitation station codes have three or five characters
+        # (e.g. WHF, AGSTE); membership in the list was checked above.
+        real_time_precipitation_name = user_input.get(
+            CONF_REAL_TIME_PRECIPITATION_NAME, ""
+        ).strip()
+        if not real_time_precipitation_name:
+            errors[CONF_REAL_TIME_PRECIPITATION_NAME] = "empty_name"
+    return (
+        weather_station or None,
+        real_time_weather_name,
+        precipitation_station or None,
+        real_time_precipitation_name,
+    )
+
+
 class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:ignore
     VERSION = 1
     MINOR_VERSION = 2
@@ -341,36 +385,14 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
 
         errors: dict[str, str] = {}
         if user_input is not None:
-            if user_input[CONF_STATION] not in weather_stations:
-                errors[CONF_STATION] = "invalid_station_name"
-            weather_station = weather_stations[user_input[CONF_STATION]]
-            if weather_station:
-                real_time_weather_name = user_input[CONF_REAL_TIME_NAME].strip()
-                if len(real_time_weather_name) < 1:
-                    errors[CONF_REAL_TIME_NAME] = "empty_name"
-                # check if the station name is 3 character
-                if not re.match(r"^\w{3}$", weather_station):
-                    errors[CONF_STATION] = "invalid_station_name"
-            else:
-                weather_station = None
-                real_time_weather_name = None
-
-            if user_input[CONF_PRECIPITATION_STATION] not in precipitation_stations:
-                errors[CONF_PRECIPITATION_STATION] = "invalid_station_name"
-            precipitation_station = precipitation_stations[
-                user_input[CONF_PRECIPITATION_STATION]
-            ]
-            if precipitation_station:
-                real_time_precipitation_name = user_input[
-                    CONF_REAL_TIME_PRECIPITATION_NAME
-                ].strip()
-                if len(real_time_precipitation_name) < 1:
-                    errors[CONF_REAL_TIME_PRECIPITATION_NAME] = "empty_name"
-                # Precipitation station codes have three or five characters
-                # (e.g. WHF, AGSTE); membership in the list was checked above.
-            else:
-                precipitation_station = None
-                real_time_precipitation_name = None
+            (
+                weather_station,
+                real_time_weather_name,
+                precipitation_station,
+                real_time_precipitation_name,
+            ) = _validate_stations(
+                user_input, weather_stations, precipitation_stations, errors
+            )
 
             schema = data_schema(
                 user_input[CONF_REAL_TIME_NAME],
