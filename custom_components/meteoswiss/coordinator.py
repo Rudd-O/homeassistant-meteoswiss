@@ -125,6 +125,26 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
             update_interval=update_interval,
         )
 
+    @staticmethod
+    def _station_issue_id(station: str, name: str) -> str:
+        return f"{station}_{name}_provides_no_data_{DOMAIN}"
+
+    def _postcode_issue_id(self) -> str:
+        return f"{self.postcode}_provides_no_forecast_{DOMAIN}"
+
+    def issue_ids(self) -> set[str]:
+        """Return the IDs of the repair issues this coordinator may raise."""
+        ids = {self._postcode_issue_id()}
+        if self.weather_station:
+            ids.add(self._station_issue_id(self.weather_station, CONF_REAL_TIME_NAME))
+        if self.precipitation_station:
+            ids.add(
+                self._station_issue_id(
+                    self.precipitation_station, CONF_REAL_TIME_PRECIPITATION_NAME
+                )
+            )
+        return ids
+
     async def _async_update_data(self) -> MeteoSwissClientResult:
         """Update data via library."""
         try:
@@ -169,7 +189,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
                         ir.async_create_issue(
                             self.hass,
                             DOMAIN,
-                            f"{station}_{name}_provides_no_data_{DOMAIN}",
+                            self._station_issue_id(station, name),
                             is_fixable=False,
                             is_persistent=False,
                             severity=IssueSeverity.ERROR,
@@ -184,7 +204,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
                         ir.async_delete_issue(
                             self.hass,
                             DOMAIN,
-                            f"{station}_{name}_provides_no_data_{DOMAIN}",
+                            self._station_issue_id(station, name),
                         )
                     self.first_error[name] = None
                     self.error_raised[name] = False
@@ -206,7 +226,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
                 ir.async_create_issue(
                     self.hass,
                     DOMAIN,
-                    f"{self.postcode}_provides_no_forecast_{DOMAIN}",
+                    self._postcode_issue_id(),
                     is_fixable=False,
                     is_persistent=False,
                     severity=IssueSeverity.ERROR,
@@ -221,7 +241,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
                 ir.async_delete_issue(
                     self.hass,
                     DOMAIN,
-                    f"{self.postcode}_provides_no_forecast_{DOMAIN}",
+                    self._postcode_issue_id(),
                 )
             self.first_error[CONF_POSTCODE] = None
             self.error_raised[CONF_POSTCODE] = False

@@ -83,6 +83,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> Literal[True]:
 async def async_setup_entry(hass: HomeAssistant, entry: MeteoSwissConfigEntry) -> bool:
     """Set up a MeteoSwiss forecast and its stations from a config entry."""
     _LOGGER.debug("Current configuration: %s", entry.data)
+    improperly_configured = f"{entry.entry_id}_improperly_configured_{DOMAIN}"
     name = entry.data.get(
         CONF_FORECAST_NAME,
         entry.data.get(
@@ -95,7 +96,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MeteoSwissConfigEntry) -
         ir.async_create_issue(
             hass,
             DOMAIN,
-            f"{entry_id}_improperly_configured_{DOMAIN}",
+            improperly_configured,
             is_fixable=False,
             is_persistent=False,
             severity=IssueSeverity.ERROR,
@@ -109,6 +110,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: MeteoSwissConfigEntry) -
             translation_key="improperly_configured",
             translation_placeholders={"entry_id": entry_id},
         )
+
+    # The entry may have been repaired by a reconfiguration.
+    ir.async_delete_issue(hass, DOMAIN, improperly_configured)
 
     interval = datetime.timedelta(minutes=update_interval(entry))
     coordinator = MeteoSwissDataUpdateCoordinator(
@@ -193,4 +197,16 @@ async def update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def async_unload_entry(hass: HomeAssistant, entry: MeteoSwissConfigEntry) -> bool:
     """Unload a config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+    # Its stations or postal code may change before it is set up again;
+    # remove the issues it raised, unless another entry uses them.
+    in_use = {
+        issue_id
+        for other in hass.config_entries.async_loaded_entries(DOMAIN)
+        if other.entry_id != entry.entry_id
+        for issue_id in other.runtime_data.issue_ids()
+    }
+    for issue_id in entry.runtime_data.issue_ids() - in_use:
+        ir.async_delete_issue(hass, DOMAIN, issue_id)
+    return True
