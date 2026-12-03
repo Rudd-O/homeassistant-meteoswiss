@@ -12,7 +12,6 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import StateType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from . import MeteoSwissDataUpdateCoordinator
 from .const import (
     CONF_POSTCODE,
     CONF_PRECIPITATION_STATION,
@@ -27,6 +26,7 @@ from .const import (
     SENSOR_TYPE_UNIT,
     SENSOR_TYPES,
 )
+from .coordinator import MeteoSwissDataUpdateCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 

@@ -27,10 +27,6 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from . import (
-    MeteoSwissClientResult,
-    MeteoSwissDataUpdateCoordinator,
-)
 from .const import (
     CODE_TO_CONDITION_MAP,
     CONF_FORECAST_NAME,
@@ -41,6 +37,10 @@ from .const import (
     CONF_STATION,
     DOMAIN,
     STATION_URL,
+)
+from .coordinator import (
+    MeteoSwissClientResult,
+    MeteoSwissDataUpdateCoordinator,
 )
 
 _LOGGER = logging.getLogger(__name__)
