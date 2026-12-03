@@ -4,25 +4,25 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Final
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
 
-DOMAIN = "meteoswiss"
-CONF_PRECIPITATION_NAME = "precipitation_name"
-CONF_FORECAST_NAME = "forecast_name"
-CONF_POSTCODE = "postcode"
-CONF_STATION = "station"
-CONF_REAL_TIME_NAME = "real_time_name"
-CONF_PRECIPITATION_STATION = "precipitation_station"
-CONF_REAL_TIME_PRECIPITATION_NAME = "real_time_precipitation_name"
-CONF_FORECASTTYPE = "forecasttype"
-CONF_UPDATE_INTERVAL = "update_interval"
-CONF_LAT = "latitude"
-CONF_LON = "longitude"
+DOMAIN: Final = "meteoswiss"
+CONF_PRECIPITATION_NAME: Final = "precipitation_name"
+CONF_FORECAST_NAME: Final = "forecast_name"
+CONF_POSTCODE: Final = "postcode"
+CONF_STATION: Final = "station"
+CONF_REAL_TIME_NAME: Final = "real_time_name"
+CONF_PRECIPITATION_STATION: Final = "precipitation_station"
+CONF_REAL_TIME_PRECIPITATION_NAME: Final = "real_time_precipitation_name"
+CONF_FORECASTTYPE: Final = "forecasttype"
+CONF_UPDATE_INTERVAL: Final = "update_interval"
+CONF_LAT: Final = "latitude"
+CONF_LON: Final = "longitude"
 
-DEFAULT_UPDATE_INTERVAL = 5
+DEFAULT_UPDATE_INTERVAL: Final = 5
 
 
 def update_interval(entry: ConfigEntry) -> int:

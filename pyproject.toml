@@ -6,3 +6,9 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = ["live: talks to the real MeteoSwiss services (run with --live)"]
+
+[tool.mypy]
+strict = true
+files = ["custom_components/meteoswiss"]
+# Home Assistant runs voluptuous code on probatio; see typings/voluptuous.
+mypy_path = "typings"

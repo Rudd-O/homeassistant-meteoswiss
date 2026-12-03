@@ -21,7 +21,9 @@ pp0qnhs0  hPa   pressure reduced to sea level, standard atmosphere (QNH)
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import cast
 
 from hamsclientfork.client import StationType
 from homeassistant.components.sensor import (
@@ -43,7 +45,6 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import StateType
 
-from .const import CONF_POSTCODE, CONF_PRECIPITATION_STATION, CONF_STATION
 from .coordinator import MeteoSwissConfigEntry, MeteoSwissDataUpdateCoordinator
 from .entity import MeteoSwissEntity, station_device
 
@@ -61,7 +62,7 @@ class MeteoSwissSensorEntityDescription(SensorEntityDescription):
     data_id: str
     # English name; entity IDs are made of it in any language.
     object_id_name: str
-    state_class: SensorStateClass | str | None = SensorStateClass.MEASUREMENT
+    state_class: SensorStateClass | None = SensorStateClass.MEASUREMENT
 
 
 # The keys are part of the unique IDs and must not change.
@@ -216,12 +217,12 @@ class MeteoSwissSensor(MeteoSwissEntity, SensorEntity):
             "-precipitation" if station_type == StationType.PRECIPITATION else "",
         )
         self._data = coordinator.data
-        self._attr_station = coordinator.data[
-            CONF_STATION
+        # Sensors are only created for the stations an entry has.
+        self._station = (
+            coordinator.weather_station
             if station_type == StationType.WEATHER
-            else CONF_PRECIPITATION_STATION
-        ]
-        self._attr_postcode = coordinator.data[CONF_POSTCODE]
+            else coordinator.precipitation_station
+        ) or ""
 
     @property
     def suggested_object_id(self) -> str | None:
@@ -233,10 +234,11 @@ class MeteoSwissSensor(MeteoSwissEntity, SensorEntity):
 
     def _measurement(self) -> StateType:
         """Return the measurement, or None if the station has none."""
-        conditions = self._data["condition_by_station"].get(self._attr_station)
+        conditions = self._data["condition_by_station"].get(self._station)
         if not conditions:
             return None
-        return conditions.get(self.entity_description.data_id)
+        measurements = cast(Mapping[str, float | None], conditions)
+        return measurements.get(self.entity_description.data_id)
 
     @property
     def native_value(self) -> StateType:

@@ -13,8 +13,8 @@ from homeassistant.components.weather import (
     ATTR_FORECAST_TIME,
     Forecast,
     WeatherEntity,
-    WeatherEntityFeature,
 )
+from homeassistant.components.weather.const import WeatherEntityFeature
 from homeassistant.const import (
     UnitOfPressure,
     UnitOfSpeed,
@@ -165,6 +165,8 @@ class MeteoSwissWeather(MeteoSwissEntity, WeatherEntity):
 
     @property
     def condition(self) -> str | None:
+        if not self._forecastData:
+            return None
         current_weather = self._forecastData["currentWeather"]
         symbolId = current_weather.get("icon")
         if symbolId in (None, INVALID_FORECAST_VALUE):

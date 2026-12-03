@@ -216,10 +216,8 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
                 self.first_error[CONF_POSTCODE] = time.time()
 
             m = MAX_CONTINUOUS_ERROR_TIME
-            last_error: float = time.time() - cast(
-                float, self.first_error[CONF_POSTCODE]
-            )
-            if not self.error_raised[CONF_POSTCODE] and last_error > m:
+            no_forecast_for = time.time() - cast(float, self.first_error[CONF_POSTCODE])
+            if not self.error_raised[CONF_POSTCODE] and no_forecast_for > m:
                 ir.async_create_issue(
                     self.hass,
                     DOMAIN,

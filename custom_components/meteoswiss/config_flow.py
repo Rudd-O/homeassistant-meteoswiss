@@ -103,7 +103,7 @@ def _validate_stations(
     )
 
 
-class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:ignore
+class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
     MINOR_VERSION = 2
 
@@ -118,16 +118,19 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
     def _client(self) -> AsyncMeteoSwissClient:
         return AsyncMeteoSwissClient(async_get_clientsession(self.hass))
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Init FlowHandler."""
         super().__init__()
-        self._lat = None
-        self._lon = None
-        self._postcode = None
-        self._forecast_name = None
-        self._update_interval = None
+        # Set by the steps before the ones that use them.
+        self._lat = 0.0
+        self._lon = 0.0
+        self._postcode = 0
+        self._forecast_name = ""
+        self._update_interval = DEFAULT_UPDATE_INTERVAL
 
-    async def async_step_user(self, user_input=None):
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
         """Handle a flow initiated by the user.
 
         In this step, we collect the latitude and longitude.
@@ -140,7 +143,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
             self._postcode,
         )
 
-        def data_schema(lat, lon):
+        def data_schema(lat: float, lon: float) -> vol.Schema:
             return vol.Schema(
                 {
                     vol.Required(
@@ -182,7 +185,9 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
         )
         return await self.async_step_user_two()
 
-    async def async_step_user_two(self, user_input=None):
+    async def async_step_user_two(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
         """Handle the second step of setup.
 
         In this step we collect the postal code, the name of the forecast,
@@ -196,7 +201,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
             self._postcode,
         )
 
-        def data_schema(postcode, name, interval):
+        def data_schema(postcode: str, name: str, interval: int) -> vol.Schema:
             return vol.Schema(
                 {
                     vol.Required(
@@ -279,25 +284,29 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
         return await self.async_step_user_three()
 
     async def _get_all_weather_stations_and_closest_one(
-        self, client, lat, lon
-    ) -> tuple[str, str, str]:
+        self, client: AsyncMeteoSwissClient, lat: float, lon: float
+    ) -> tuple[str | None, str, dict[str, str]]:
         return await self._get_all_stations_and_closest_one(
             client, lat, lon, station_type=StationType.WEATHER
         )
 
     async def _get_all_precipitation_stations_and_closest_one(
-        self, client, lat, lon
-    ) -> tuple[str, str, str]:
+        self, client: AsyncMeteoSwissClient, lat: float, lon: float
+    ) -> tuple[str | None, str, dict[str, str]]:
         return await self._get_all_stations_and_closest_one(
             client, lat, lon, station_type=StationType.PRECIPITATION
         )
 
     async def _get_all_stations_and_closest_one(
-        self, client, lat, lon, station_type
-    ) -> tuple[str, str, str]:
+        self,
+        client: AsyncMeteoSwissClient,
+        lat: float,
+        lon: float,
+        station_type: StationType,
+    ) -> tuple[str | None, str, dict[str, str]]:
         default_station = await client.get_closest_station(lat, lon, station_type)
         if default_station:
-            default_station_name = await client.get_station_name(default_station)
+            default_station_name = await client.get_station_name(default_station) or ""
         else:
             default_station_name = ""
         all_stations = await self._station_choices(client, station_type)
@@ -319,7 +328,9 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
         )
         return choices
 
-    async def async_step_user_three(self, user_input=None):
+    async def async_step_user_three(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
         """Handle the step of setup."""
         _LOGGER.debug(
             "step user three: continuing with lat %s lon %s post %s",
@@ -329,13 +340,13 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
         )
 
         def data_schema(
-            name,
-            weather_station,
-            weather_stations,
-            precipitation_name,
-            precipitation_station,
-            precipitation_stations,
-        ):
+            name: str,
+            weather_station: str,
+            weather_stations: dict[str, str],
+            precipitation_name: str,
+            precipitation_station: str,
+            precipitation_stations: dict[str, str],
+        ) -> vol.Schema:
             return vol.Schema(
                 {
                     vol.Required(
@@ -579,7 +590,9 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
             description_placeholders={"station_url": STATION_URL},
         )
 
-    async def async_step_import(self, import_config: dict[str, Any]):
+    async def async_step_import(
+        self, import_config: dict[str, Any]
+    ) -> config_entries.ConfigFlowResult:
         """Import a config entry."""
         ir.async_create_issue(
             self.hass,
