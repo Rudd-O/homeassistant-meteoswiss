@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import pytest
+import responses
 from homeassistant.components.weather import (
     DOMAIN as WEATHER_DOMAIN,
 )
@@ -13,7 +15,7 @@ from homeassistant.components.weather import (
 )
 from homeassistant.core import HomeAssistant
 
-from .conftest import LOCATIONS, RECORDED_AT
+from .conftest import FORECAST_RE, LOCATIONS, RECORDED_AT, fixture_bytes
 from .helpers import setup_entry
 
 pytestmark = pytest.mark.usefixtures("meteoswiss_api")
@@ -77,3 +79,48 @@ async def test_current_values(hass: HomeAssistant, freezer: object) -> None:
     assert attributes["pressure"] == 984.1
     assert attributes["wind_speed"] == 4.3
     assert attributes["wind_bearing"] == 24.0
+
+
+def _forecast_with_icon(icon: int | None) -> bytes:
+    data = json.loads(fixture_bytes("forecast_4500.json"))
+    data["currentWeather"]["icon"] = icon
+    data["currentWeather"]["iconV2"] = icon
+    return json.dumps(data).encode()
+
+
+async def test_unknown_condition_code(
+    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock, freezer: object
+) -> None:
+    """An icon code missing from the mapping is an unknown condition."""
+    freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
+    meteoswiss_api.replace(
+        responses.GET,
+        FORECAST_RE,
+        body=_forecast_with_icon(999),
+        content_type="application/json",
+    )
+    await setup_entry(hass)
+    state = hass.states.get("weather.solothurn")
+    # The entity works (forecast and measurements are there) ...
+    assert state.attributes["temperature"] == -0.2
+    # ... only the current condition is not known.
+    assert state.state == "unknown"
+
+
+@pytest.mark.parametrize(("icon", "condition"), [(1, "sunny"), (101, "clear-night")])
+async def test_condition_codes(
+    hass: HomeAssistant,
+    meteoswiss_api: responses.RequestsMock,
+    freezer: object,
+    icon: int,
+    condition: str,
+) -> None:
+    freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
+    meteoswiss_api.replace(
+        responses.GET,
+        FORECAST_RE,
+        body=_forecast_with_icon(icon),
+        content_type="application/json",
+    )
+    await setup_entry(hass)
+    assert hass.states.get("weather.solothurn").state == condition

@@ -19,7 +19,6 @@ from homeassistant.components.weather import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
-    STATE_UNAVAILABLE,
     UnitOfPressure,
     UnitOfSpeed,
     UnitOfTemperature,
@@ -214,7 +213,7 @@ class MeteoSwissWeather(
                     "MeteoSwiss returned no recognized current-weather icon: %r",
                     symbolId,
                 )
-                return STATE_UNAVAILABLE
+                return None
             _LOGGER.debug(
                 "Current symbol is %s, condition is: %s",
                 symbolId,
@@ -228,7 +227,7 @@ class MeteoSwissWeather(
                 exc,
             )
             _LOGGER.error("Forecast data: %r", self._forecastData)
-            return STATE_UNAVAILABLE
+            return None
 
     def _daily_forecast(self) -> list[Forecast] | None:
         if not self._forecastData:
