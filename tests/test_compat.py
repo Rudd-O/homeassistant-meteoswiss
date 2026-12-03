@@ -10,16 +10,22 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 import responses
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util.unit_system import (
+    METRIC_SYSTEM,
+    US_CUSTOMARY_SYSTEM,
+    UnitSystem,
+)
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.meteoswiss.const import DOMAIN
 
-from .conftest import RECORDED_AT, SOLOTHURN_ENTRY_DATA
+from .conftest import FIXTURES, RECORDED_AT, SOLOTHURN_ENTRY_DATA
 
 ENTRY_ID = "01KTESTENTRY"
 
@@ -135,3 +141,56 @@ async def test_existing_entity_ids_survive_reload(
     await hass.async_block_till_done()
     assert hass.states.get("sensor.my_temperature") is not None
     assert hass.states.get("sensor.grenchen_temperature") is None
+
+
+@pytest.mark.parametrize(
+    ("units", "release"),
+    [
+        (METRIC_SYSTEM, "release_metric.json"),
+        (US_CUSTOMARY_SYSTEM, "release_us_customary.json"),
+    ],
+    ids=["metric", "us_customary"],
+)
+async def test_upgrade_keeps_entities_units_and_states(
+    hass: HomeAssistant,
+    meteoswiss_api: responses.RequestsMock,
+    hass_storage: dict[str, Any],
+    freezer: object,
+    units: UnitSystem,
+    release: str,
+) -> None:
+    """Upgrade an installation of the released version in place.
+
+    The fixture holds the entity registry and the states the released
+    version produced for this entry and these recorded data, in the
+    metric and the US customary unit system.
+    """
+    freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
+    recorded = json.loads((FIXTURES / release).read_text())
+    hass_storage["core.entity_registry"] = recorded["entity_registry"]
+    # Replace the empty registry of the test instance with the recorded one.
+    del hass.data[er.DATA_REGISTRY]
+    await er.async_load(hass)
+    hass.config.units = units
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=SOLOTHURN_ENTRY_DATA,
+        title="Solothurn / Grenchen / Riedholz",
+        entry_id=ENTRY_ID,
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    registry = er.async_get(hass)
+    for entity_id, (old_state, old_unit) in recorded["states"].items():
+        if not entity_id.startswith(("sensor.", "weather.")):
+            continue
+        entity = registry.async_get(entity_id)
+        assert entity is not None, entity_id
+        assert entity.disabled_by is None, entity_id
+        state = hass.states.get(entity_id)
+        assert state is not None, entity_id
+        # Same value in the same unit, so long-term statistics continue.
+        assert state.attributes.get("unit_of_measurement") == old_unit, entity_id
+        assert state.state == old_state, entity_id
