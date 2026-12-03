@@ -168,3 +168,12 @@ async def test_data_in_unknown_format_is_explained(
     assert entry.state is ConfigEntryState.SETUP_RETRY
     assert entry.reason is not None
     assert "Unexpected format of the measurements" in entry.reason
+
+
+def test_update_timeout_leaves_time_for_the_forecast_retry() -> None:
+    """The forecast may need two requests; the update must not cut them off."""
+    from hamsclientfork.client import REQUEST_TIMEOUT
+
+    from custom_components.meteoswiss.coordinator import UPDATE_TIMEOUT
+
+    assert UPDATE_TIMEOUT > 2 * REQUEST_TIMEOUT

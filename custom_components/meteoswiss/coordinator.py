@@ -7,7 +7,7 @@ import time
 from typing import cast
 
 from hamsclientfork import AsyncMeteoSwissClient
-from hamsclientfork.client import ClientResult
+from hamsclientfork.client import REQUEST_TIMEOUT, ClientResult
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
@@ -30,6 +30,10 @@ from .const import (
 
 _LOGGER = logging.getLogger(__package__)
 MAX_CONTINUOUS_ERROR_TIME = 60 * 60
+# The library gives each request REQUEST_TIMEOUT seconds; the forecast may
+# take two requests in a row (the second bypasses a stale cache).  Leave
+# them the time, plus some for reading the answers.
+UPDATE_TIMEOUT = 2 * REQUEST_TIMEOUT + 10
 
 
 class MeteoSwissClientResult(ClientResult):
@@ -145,7 +149,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
     async def _async_update_data(self) -> MeteoSwissClientResult:
         """Update data via library."""
         try:
-            async with asyncio.timeout(15):
+            async with asyncio.timeout(UPDATE_TIMEOUT):
                 data = await self.client.get_data(
                     self.postcode, *self._stations, name=self._display_name
                 )
