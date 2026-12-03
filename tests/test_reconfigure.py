@@ -14,6 +14,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.meteoswiss.const import DOMAIN
+from custom_components.meteoswiss.downloads import DATA_DOWNLOADS
 
 from .conftest import RECORDED_AT, SOLOTHURN_ENTRY_DATA, STATION_URL, MeteoSwissAPI
 from .helpers import TRANSLATIONS, assert_errors_translated, setup_entry
@@ -186,6 +187,7 @@ async def test_station_list_unreachable(
     meteoswiss_api.replace(
         STATION_URL, body=aiohttp.ClientConnectionError("unreachable")
     )
+    hass.data.pop(DATA_DOWNLOADS)  # the station list kept by setup expired
     result = await entry.start_reconfigure_flow(hass)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "cannot_connect"
@@ -263,6 +265,7 @@ async def test_station_list_in_unknown_format(
 ) -> None:
     entry = await setup_entry(hass)
     meteoswiss_api.replace(STATION_URL, body=b"Name;Code\nGrenchen;GRE\n")
+    hass.data.pop(DATA_DOWNLOADS)  # the station list kept by setup expired
     result = await entry.start_reconfigure_flow(hass)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "invalid_data"

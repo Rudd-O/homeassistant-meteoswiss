@@ -27,6 +27,9 @@ from typing import cast
 
 from hamsclientfork.client import StationType
 from homeassistant.components.sensor import (
+    DOMAIN as SENSOR_DOMAIN,
+)
+from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
@@ -42,10 +45,13 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import StateType
 
+from .const import DOMAIN
 from .coordinator import MeteoSwissConfigEntry, MeteoSwissDataUpdateCoordinator
+from .downloads import async_get_downloads
 from .entity import MeteoSwissEntity, station_device
 
 _LOGGER = logging.getLogger(__name__)
@@ -185,10 +191,47 @@ async def async_setup_entry(
         if not station:
             _LOGGER.debug("No %s station configured, no sensors for it", station_type)
             continue
+        rain_only = station_type == StationType.PRECIPITATION and (
+            await _is_rain_only(hass, entry.entry_id, station)
+        )
         async_add_entities(
-            MeteoSwissSensor(entry.entry_id, description, coordinator, station_type)
+            MeteoSwissSensor(
+                entry.entry_id,
+                description,
+                coordinator,
+                station_type,
+                enabled_default=not rain_only or description.key in RAIN_SENSORS,
+            )
             for description in SENSOR_DESCRIPTIONS
         )
+
+
+# The measurements of the precipitation network.
+RAIN_SENSORS = {"10minrain"}
+
+
+async def _is_rain_only(hass: HomeAssistant, entry_id: str, station: str) -> bool:
+    """Return whether a precipitation station only measures rain.
+
+    Only asked when the sensors of the station are not registered yet: Home
+    Assistant applies the enabled default only to new entities.
+    """
+    registry = er.async_get(hass)
+    if all(
+        registry.async_get_entity_id(
+            SENSOR_DOMAIN, DOMAIN, f"sensor.{entry_id}-{d.key}-precipitation"
+        )
+        for d in SENSOR_DESCRIPTIONS
+    ):
+        return False
+    try:
+        stations = await async_get_downloads(hass).stations()
+    except Exception as exc:  # Then all sensors are enabled, as before.
+        _LOGGER.debug("Cannot tell whether %s only measures rain: %r", station, exc)
+        return False
+    # Stations of the precipitation network are not in the weather network.
+    found = stations.get(station)
+    return found is not None and found["type"] == StationType.PRECIPITATION
 
 
 class MeteoSwissSensor(MeteoSwissEntity, SensorEntity):
@@ -204,9 +247,11 @@ class MeteoSwissSensor(MeteoSwissEntity, SensorEntity):
         description: MeteoSwissSensorEntityDescription,
         coordinator: MeteoSwissDataUpdateCoordinator,
         station_type: StationType,
+        enabled_default: bool = True,
     ) -> None:
         super().__init__(coordinator)
         self.entity_description = description
+        self._attr_entity_registry_enabled_default = enabled_default
         self._station_type = station_type
         self._attr_device_info = station_device(
             integration_id, coordinator, station_type

@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
-from .conftest import LOCATIONS, RECORDED_AT
+from .conftest import LOCATIONS, RECORDED_AT, STATION_URL, MeteoSwissAPI
 from .helpers import setup_entry
 
 pytestmark = pytest.mark.usefixtures("meteoswiss_api")
@@ -73,4 +74,39 @@ async def test_precipitation_station(hass: HomeAssistant, freezer: object) -> No
         title="Grenchen",
     )
     assert hass.states.get("sensor.aarberg_10_minute_rain").state == "0.0"
-    assert hass.states.get("sensor.aarberg_temperature").state == "unavailable"
+    # It measures nothing else: those sensors are disabled.
+    entity = er.async_get(hass).async_get("sensor.aarberg_temperature")
+    assert entity.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+
+
+AARBERG = {
+    "postcode": 2540,
+    "forecast_name": "Grenchen",
+    "update_interval": 5,
+    "precipitation_station": "AGSTE",
+    "real_time_precipitation_name": "Aarberg",
+}
+
+
+async def test_all_enabled_without_station_list(
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI, freezer: object
+) -> None:
+    """If the station type cannot be looked up, nothing is disabled."""
+    freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
+    meteoswiss_api.replace(STATION_URL, status=503)
+    await setup_entry(hass, AARBERG, title="Grenchen")
+    entity = er.async_get(hass).async_get("sensor.aarberg_temperature")
+    assert entity.disabled_by is None
+
+
+async def test_weather_station_as_precipitation_station(
+    hass: HomeAssistant, freezer: object
+) -> None:
+    """Older versions allowed weather stations here; they measure everything."""
+    freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
+    await setup_entry(
+        hass,
+        {**AARBERG, "precipitation_station": "GRE"},
+        title="Grenchen",
+    )
+    assert hass.states.get("sensor.aarberg_temperature").state == "-0.2"

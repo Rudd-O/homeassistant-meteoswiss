@@ -66,11 +66,7 @@ rules:
     status: exempt
     comment: All entities are primary measurements or the forecast.
   entity-device-class: done
-  entity-disabled-by-default:
-    status: todo
-    comment: >-
-      Precipitation stations only measure rain; their other sensors could
-      be disabled by default for new entries.
+  entity-disabled-by-default: done
   entity-translations: done
   exception-translations: done
   icon-translations: done

@@ -102,9 +102,21 @@ async def test_entity_ids_and_names_are_stable(
     assert set(expected) <= set(entities)
     for unique_id, (entity_id, friendly_name) in expected.items():
         assert entities[unique_id].entity_id == entity_id
+        if entities[unique_id].disabled_by is not None:
+            continue
         state = hass.states.get(entity_id)
         assert state is not None, entity_id
         assert state.attributes["friendly_name"] == friendly_name
+    # New installations disable what Riedholz, a precipitation station,
+    # does not measure.  Installations of earlier versions keep them (see
+    # the upgrade test below).
+    disabled = {e.entity_id for e in entities.values() if e.disabled_by is not None}
+    assert disabled == {
+        entity_id
+        for entity_id, _ in expected.values()
+        if entity_id.startswith("sensor.riedholz_")
+        and entity_id != "sensor.riedholz_10_minute_rain"
+    }
 
 
 @pytest.mark.usefixtures("meteoswiss_api")

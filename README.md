@@ -144,7 +144,7 @@ real-time station:
 |---|---|
 | Forecast (named after the forecast name) | `weather.<forecast name>`: current condition, daily and hourly forecasts |
 | Weather station (named after the real-time name) | 12 sensors: temperature, 10 minute rain, 10 minute sun, sun irradiation, humidity, dew point, wind direction, wind speed, wind speed max, pressure, pressure QFF, pressure QNH |
-| Precipitation station | the same 12 sensors; most precipitation stations only measure rain |
+| Precipitation station | the same 12 sensors; stations of the precipitation network only measure rain, so their other 11 sensors are disabled when they are created (you can enable them) |
 
 The entity IDs are in English whatever the language of Home Assistant,
 e.g. `sensor.grenchen_temperature`; the names shown are translated.

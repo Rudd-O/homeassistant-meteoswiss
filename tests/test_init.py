@@ -13,8 +13,9 @@ from homeassistant.helpers import frame
 from homeassistant.helpers import issue_registry as ir
 
 from custom_components.meteoswiss.const import DOMAIN
+from custom_components.meteoswiss.downloads import DATA_DOWNLOADS
 
-from .conftest import FORECAST_RE, RECORDED_AT, MeteoSwissAPI
+from .conftest import FORECAST_RE, RECORDED_AT, STATION_URL, MeteoSwissAPI
 from .helpers import setup_entry
 
 pytestmark = pytest.mark.usefixtures("meteoswiss_api")
@@ -67,8 +68,26 @@ async def test_setup_downloads_data_once(
     await setup_entry(hass)
     await hass.async_block_till_done(wait_background_tasks=True)
     downloads = [str(c.request.url).split("?")[0] for c in meteoswiss_api.calls]
-    # Forecast, weather measurements, precipitation measurements.
-    assert len(downloads) == 3, downloads
+    # Forecast, weather measurements, precipitation measurements, and the
+    # station list, to tell whether the precipitation station measures
+    # only rain.
+    assert len(downloads) == 4, downloads
+    assert STATION_URL in downloads
+
+
+async def test_station_list_only_for_new_sensors(
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI, freezer: object
+) -> None:
+    """Once the sensors are registered, setup does not need the station list."""
+    freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
+    entry = await setup_entry(hass)
+    meteoswiss_api.replace(STATION_URL, status=500)
+    hass.data.pop(DATA_DOWNLOADS)  # forget the station list
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert STATION_URL not in [
+        c.request.url.split("?")[0] for c in meteoswiss_api.calls[4:]
+    ]
 
 
 async def test_coordinator_knows_its_entry(
@@ -122,7 +141,8 @@ async def test_data_downloaded_with_the_session_of_home_assistant(
     entry = await setup_entry(hass)
     freezer.tick(300)  # type: ignore[attr-defined]
     await entry.runtime_data.async_refresh()
-    assert len(meteoswiss_api.calls) == 6
+    # Two updates of three downloads, and the station list at setup.
+    assert len(meteoswiss_api.calls) == 7
     assert {call.library for call in meteoswiss_api.calls} == {"aiohttp"}
 
 
