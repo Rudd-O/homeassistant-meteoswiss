@@ -366,7 +366,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
                     default_weather_station,
                 )
             else:
-                default_weather_station = NO_PRECIPITATION_STATION
+                default_station_selection = NO_STATION
             if default_precipitation_station:
                 default_precipitation_station_selection = "%s (%s)" % (
                     default_precipitation_station_name,

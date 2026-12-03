@@ -5,13 +5,14 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+import responses
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.meteoswiss.const import DOMAIN
 
-from .conftest import LOCATIONS
+from .conftest import LOCATIONS, STATION_URL, fixture_bytes
 from .helpers import assert_errors_translated
 
 pytestmark = pytest.mark.usefixtures("meteoswiss_api")
@@ -200,3 +201,27 @@ async def test_five_letter_precipitation_station(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["precipitation_station"] == "AGSTE"
+
+
+async def test_no_station_available(
+    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock
+) -> None:
+    """Without any station the flow still offers a forecast-only entry."""
+    header = fixture_bytes("stations_fr.csv").split(b"\n")[0] + b"\n"
+    meteoswiss_api.replace(responses.GET, STATION_URL, body=header)
+    result = await _to_station_step(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert _default(result, "station") == "No real-time weather station"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            "station": "No real-time weather station",
+            "precipitation_station": "No real-time weather station",
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {
+        "postcode": 4500,
+        "forecast_name": "Solothurn",
+        "update_interval": 5,
+    }
