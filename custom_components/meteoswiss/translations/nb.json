@@ -111,5 +111,19 @@
                 "name": "lufttrykk QNH"
             }
         }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "MeteoSwiss-alternativer",
+                "description": "Hvor ofte værvarselet og målingene lastes ned.",
+                "data": {
+                    "update_interval": "Oppdateringsintervall (minutter)"
+                }
+            }
+        },
+        "error": {
+            "update_interval_too_low": "Oppdateringsintervallet er for lavt; det må være minst 1 minutt"
+        }
     }
 }

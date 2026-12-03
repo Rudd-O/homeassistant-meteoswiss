@@ -111,5 +111,19 @@
                 "name": "pressiun QNH"
             }
         }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Opziuns da MeteoSvizra",
+                "description": "Quant savens che la prognosa e las mesiraziuns vegnan chargiadas giu.",
+                "data": {
+                    "update_interval": "Interval d'actualisaziun (minutas)"
+                }
+            }
+        },
+        "error": {
+            "update_interval_too_low": "L'interval d'actualisaziun è memia curt; el sto esser almain 1 minuta"
+        }
     }
 }

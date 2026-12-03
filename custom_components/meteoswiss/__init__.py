@@ -23,9 +23,9 @@ from .const import (
     CONF_REAL_TIME_PRECIPITATION_NAME,
     CONF_STATION,
     CONF_UPDATE_INTERVAL,
-    DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
     entry_unique_id,
+    update_interval,
 )
 from .coordinator import (
     MeteoSwissClientResult,
@@ -108,13 +108,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MeteoSwissConfigEntry) -
             translation_placeholders={"entry_id": entry_id},
         )
 
-    interval = datetime.timedelta(
-        seconds=entry.data.get(
-            CONF_UPDATE_INTERVAL,
-            DEFAULT_UPDATE_INTERVAL,
-        )
-        * 60
-    )
+    interval = datetime.timedelta(minutes=update_interval(entry))
     coordinator = MeteoSwissDataUpdateCoordinator(
         hass,
         interval,

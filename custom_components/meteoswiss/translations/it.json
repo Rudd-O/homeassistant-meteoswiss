@@ -111,5 +111,19 @@
                 "name": "pressione QNH"
             }
         }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Opzioni MeteoSwiss",
+                "description": "Con quale frequenza vengono scaricate le previsioni e le misurazioni.",
+                "data": {
+                    "update_interval": "Intervallo di aggiornamento (minuti)"
+                }
+            }
+        },
+        "error": {
+            "update_interval_too_low": "L'intervallo di aggiornamento è troppo breve; deve essere di almeno 1 minuto"
+        }
     }
 }

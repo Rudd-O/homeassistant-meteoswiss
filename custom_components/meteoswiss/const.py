@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from enum import StrEnum
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigEntry
 
 DOMAIN = "meteoswiss"
 CONF_PRECIPITATION_NAME = "precipitation_name"
@@ -20,6 +23,16 @@ CONF_LAT = "latitude"
 CONF_LON = "longitude"
 
 DEFAULT_UPDATE_INTERVAL = 5
+
+
+def update_interval(entry: ConfigEntry) -> int:
+    """Return the update interval in minutes: from the options, else the data."""
+    return int(
+        entry.options.get(
+            CONF_UPDATE_INTERVAL,
+            entry.data.get(CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL),
+        )
+    )
 
 
 def entry_unique_id(data: Mapping[str, Any]) -> str:

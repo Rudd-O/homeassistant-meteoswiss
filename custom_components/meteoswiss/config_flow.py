@@ -9,6 +9,7 @@ import voluptuous as vol
 from hamsclientfork import StationType, meteoSwissClient
 from homeassistant import config_entries
 from homeassistant.const import CONF_NAME
+from homeassistant.core import callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.issue_registry import IssueSeverity
 
@@ -28,6 +29,7 @@ from .const import (
     STATION_URL,
     USER_AGENT,
     entry_unique_id,
+    update_interval,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -40,6 +42,14 @@ NO_PRECIPITATION_STATION = "No real-time precipitation station"
 class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:ignore
     VERSION = 1
     MINOR_VERSION = 2
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry,
+    ) -> config_entries.OptionsFlow:
+        """Return the options flow."""
+        return MeteoSwissOptionsFlow()
 
     def __init__(self):
         """Init FlowHandler."""
@@ -482,4 +492,28 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
         return self.async_create_entry(
             title=data[CONF_FORECAST_NAME],
             data=data,
+        )
+
+
+class MeteoSwissOptionsFlow(config_entries.OptionsFlow):
+    """Change the update interval of an entry."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if user_input[CONF_UPDATE_INTERVAL] < 1:
+                errors[CONF_UPDATE_INTERVAL] = "update_interval_too_low"
+            else:
+                return self.async_create_entry(data=user_input)
+        interval = update_interval(self.config_entry)
+        if user_input is not None:
+            interval = user_input[CONF_UPDATE_INTERVAL]
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_UPDATE_INTERVAL, default=interval): int}
+            ),
+            errors=errors,
         )

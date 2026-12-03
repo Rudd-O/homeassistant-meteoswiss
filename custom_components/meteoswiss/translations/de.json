@@ -111,5 +111,19 @@
                 "name": "Luftdruck QNH"
             }
         }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "MeteoSwiss-Optionen",
+                "description": "Wie oft die Prognose und die Messwerte heruntergeladen werden.",
+                "data": {
+                    "update_interval": "Aktualisierungsintervall (Minuten)"
+                }
+            }
+        },
+        "error": {
+            "update_interval_too_low": "Das Aktualisierungsintervall ist zu kurz; es muss mindestens 1 Minute betragen"
+        }
     }
 }
