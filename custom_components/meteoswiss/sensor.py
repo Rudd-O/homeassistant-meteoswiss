@@ -133,7 +133,9 @@ class MeteoSwissSensor(
 
     @property
     def available(self) -> bool:
-        """Return True if entity is available."""
+        """Return True if the last update worked and the station has a value."""
+        if not super().available:
+            return False
         available = False
         dataId = SENSOR_TYPES[self._type][SENSOR_DATA_ID]
         if (

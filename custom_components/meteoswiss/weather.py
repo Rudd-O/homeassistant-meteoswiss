@@ -293,8 +293,8 @@ class MeteoSwissWeather(
 
     @property
     def available(self) -> bool:
-        """Return True if entity is available."""
-        return bool(self._daily_forecast())
+        """Return True if the last update worked and there is a forecast."""
+        return super().available and bool(self._daily_forecast())
 
     async def async_forecast_daily(self) -> list[Forecast]:
         """Return the daily forecast in native units."""
