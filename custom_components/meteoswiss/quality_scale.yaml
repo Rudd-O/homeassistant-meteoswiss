@@ -10,11 +10,7 @@ rules:
   common-modules: done
   config-flow-test-coverage: done
   config-flow: done
-  dependency-transparency:
-    status: todo
-    comment: >-
-      Releases of hamsclientfork up to 0.2.20 were not built by a public CI
-      pipeline; 0.3.0 is published by its GitHub workflow.
+  dependency-transparency: done
   docs-actions:
     status: exempt
     comment: The integration registers no actions.
@@ -83,12 +79,6 @@ rules:
   stale-devices: done
 
   # Platinum
-  async-dependency:
-    status: todo
-    comment: hamsclientfork 0.3.0 provides an asyncio client to switch to.
-  inject-websession:
-    status: todo
-    comment: Comes with the switch to the asyncio client.
-  strict-typing:
-    status: todo
-    comment: The library is typed strictly; the integration is not yet.
+  async-dependency: done
+  inject-websession: done
+  strict-typing: done
