@@ -6,12 +6,11 @@ import logging
 import time
 from typing import cast
 
-from hamsclientfork import AsyncMeteoSwissClient
+from hamsclientfork.aio import parse_conditions, parse_forecast
 from hamsclientfork.client import REQUEST_TIMEOUT, ClientResult
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.issue_registry import IssueSeverity
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
@@ -27,6 +26,7 @@ from .const import (
     CONF_STATION,
     DOMAIN,
 )
+from .downloads import async_get_downloads
 
 _LOGGER = logging.getLogger(__package__)
 MAX_CONTINUOUS_ERROR_TIME = 60 * 60
@@ -115,7 +115,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
             real_time_precipitation_station_name,
         )
         self._stations = [s for s in (weather_station, precipitation_station) if s]
-        self.client = AsyncMeteoSwissClient(async_get_clientsession(hass))
+        self._downloads = async_get_downloads(hass)
         _LOGGER.debug("Client obtained")
 
         super().__init__(
@@ -150,9 +150,19 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
         """Update data via library."""
         try:
             async with asyncio.timeout(UPDATE_TIMEOUT):
-                data = await self.client.get_data(
-                    self.postcode, *self._stations, name=self._display_name
+                forecast, (weather_rows, rain_rows) = await asyncio.gather(
+                    self._downloads.forecast(self.postcode),
+                    self._downloads.measurement_rows(),
                 )
+            condition, condition_by_station = parse_conditions(
+                weather_rows, rain_rows, self._stations
+            )
+            data = ClientResult(
+                name=self._display_name,
+                forecast=parse_forecast(forecast),
+                condition=condition,
+                condition_by_station=condition_by_station,
+            )
         except Exception as exc:
             # The coordinator logs the first failure and the recovery.
             raise UpdateFailed(

@@ -120,6 +120,7 @@ async def test_data_downloaded_with_the_session_of_home_assistant(
     """Updates do not block: they use the aiohttp session of Home Assistant."""
     freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
     entry = await setup_entry(hass)
+    freezer.tick(300)  # type: ignore[attr-defined]
     await entry.runtime_data.async_refresh()
     assert len(meteoswiss_api.calls) == 6
     assert {call.library for call in meteoswiss_api.calls} == {"aiohttp"}

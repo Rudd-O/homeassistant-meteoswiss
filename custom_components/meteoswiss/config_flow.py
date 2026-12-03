@@ -6,12 +6,11 @@ from typing import Any
 
 import aiohttp
 import voluptuous as vol
-from hamsclientfork import AsyncMeteoSwissClient, MeteoSwissFormatError, StationType
+from hamsclientfork import MeteoSwissFormatError, StationType
 from homeassistant import config_entries
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.helpers import issue_registry as ir
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.issue_registry import IssueSeverity
 
 from .const import (
@@ -33,6 +32,7 @@ from .const import (
     entry_unique_id,
     update_interval,
 )
+from .downloads import SharedDownloads, async_get_downloads
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -115,9 +115,6 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> config_entries.OptionsFlow:
         """Return the options flow."""
         return MeteoSwissOptionsFlow()
-
-    def _client(self) -> AsyncMeteoSwissClient:
-        return AsyncMeteoSwissClient(async_get_clientsession(self.hass))
 
     def __init__(self) -> None:
         """Init FlowHandler."""
@@ -220,7 +217,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                 }
             )
 
-        client = self._client()
+        client = async_get_downloads(self.hass).client
 
         errors = {}
         if user_input is not None:
@@ -291,39 +288,39 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         return await self.async_step_user_three()
 
     async def _get_all_weather_stations_and_closest_one(
-        self, client: AsyncMeteoSwissClient, lat: float, lon: float
+        self, downloads: SharedDownloads, lat: float, lon: float
     ) -> tuple[str | None, str, dict[str, str]]:
         return await self._get_all_stations_and_closest_one(
-            client, lat, lon, station_type=StationType.WEATHER
+            downloads, lat, lon, station_type=StationType.WEATHER
         )
 
     async def _get_all_precipitation_stations_and_closest_one(
-        self, client: AsyncMeteoSwissClient, lat: float, lon: float
+        self, downloads: SharedDownloads, lat: float, lon: float
     ) -> tuple[str | None, str, dict[str, str]]:
         return await self._get_all_stations_and_closest_one(
-            client, lat, lon, station_type=StationType.PRECIPITATION
+            downloads, lat, lon, station_type=StationType.PRECIPITATION
         )
 
     async def _get_all_stations_and_closest_one(
         self,
-        client: AsyncMeteoSwissClient,
+        downloads: SharedDownloads,
         lat: float,
         lon: float,
         station_type: StationType,
     ) -> tuple[str | None, str, dict[str, str]]:
-        default_station = await client.get_closest_station(lat, lon, station_type)
+        default_station = await downloads.closest_station(lat, lon, station_type)
         if default_station:
-            default_station_name = await client.get_station_name(default_station) or ""
+            default_station_name = await downloads.station_name(default_station) or ""
         else:
             default_station_name = ""
-        all_stations = await self._station_choices(client, station_type)
+        all_stations = await self._station_choices(downloads, station_type)
         return default_station, default_station_name, all_stations
 
     async def _station_choices(
-        self, client: AsyncMeteoSwissClient, station_type: StationType
+        self, downloads: SharedDownloads, station_type: StationType
     ) -> dict[str, str]:
         """Return the stations of a type, labels to codes; first no station."""
-        stations = await client.get_all_stations(station_type)
+        stations = await downloads.stations(station_type)
         none_label = (
             NO_PRECIPITATION_STATION
             if station_type == StationType.PRECIPITATION
@@ -375,7 +372,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                 }
             )
 
-        client = self._client()
+        downloads = async_get_downloads(self.hass)
 
         try:
             (
@@ -383,7 +380,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                 default_weather_station_name,
                 weather_stations,
             ) = await self._get_all_weather_stations_and_closest_one(
-                client,
+                downloads,
                 self._lat,
                 self._lon,
             )
@@ -393,7 +390,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                 default_precipitation_station_name,
                 precipitation_stations,
             ) = await self._get_all_precipitation_stations_and_closest_one(
-                client,
+                downloads,
                 self._lat,
                 self._lon,
             )
@@ -507,11 +504,13 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         The entities and their IDs are kept; their devices follow the stations.
         """
         entry = self._get_reconfigure_entry()
-        client = self._client()
+        downloads = async_get_downloads(self.hass)
         try:
-            weather_stations = await self._station_choices(client, StationType.WEATHER)
+            weather_stations = await self._station_choices(
+                downloads, StationType.WEATHER
+            )
             precipitation_stations = await self._station_choices(
-                client, StationType.PRECIPITATION
+                downloads, StationType.PRECIPITATION
             )
         except (aiohttp.ClientError, TimeoutError) as exc:
             _LOGGER.warning("Cannot download the MeteoSwiss station list: %s", exc)
