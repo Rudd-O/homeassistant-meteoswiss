@@ -15,6 +15,9 @@ from homeassistant.components.weather import (
     SERVICE_GET_FORECASTS,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import async_get_platforms
+
+from custom_components.meteoswiss.const import DOMAIN
 
 from .conftest import FORECAST_RE, LOCATIONS, RECORDED_AT, fixture_bytes
 from .helpers import setup_entry
@@ -146,3 +149,47 @@ async def test_hourly_forecast_after_last_hour(
     await setup_entry(hass)
     freezer.move_to("2026-12-30T00:00:00+00:00")
     assert await _forecast(hass, "weather.solothurn", "hourly") == []
+
+
+async def test_invalid_legacy_icon_uses_icon_v2(
+    hass: HomeAssistant,
+    meteoswiss_api: responses.RequestsMock,
+    freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """MeteoSwiss sends 32767 as legacy icon at times; iconV2 is then used."""
+    freezer.move_to(RECORDED_AT)
+    data = json.loads(fixture_bytes("forecast_4500.json"))
+    data["currentWeather"]["icon"] = 32767
+    data["currentWeather"]["iconV2"] = 1
+    meteoswiss_api.replace(
+        responses.GET,
+        FORECAST_RE,
+        body=json.dumps(data).encode(),
+        content_type="application/json",
+    )
+    entry = await setup_entry(hass)
+    assert hass.states.get("weather.solothurn").state == "sunny"
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get("weather.solothurn").state == "sunny"
+    warnings = [r for r in caplog.records if "invalid legacy" in r.getMessage()]
+    assert len(warnings) == 1, "the warning is logged once, not at every update"
+
+
+async def test_no_forecast_for_postcode(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """Without forecast the entity is unavailable and has no forecasts."""
+    freezer.move_to(RECORDED_AT)
+    await setup_entry(
+        hass, {"postcode": 1000, "forecast_name": "Nowhere", "update_interval": 5}
+    )
+    assert hass.states.get("weather.nowhere").state == "unavailable"
+    # Services do not reach unavailable entities; ask the entity itself.
+    (platform,) = [
+        p for p in async_get_platforms(hass, DOMAIN) if p.domain == WEATHER_DOMAIN
+    ]
+    entity = platform.entities["weather.nowhere"]
+    assert await entity.async_forecast_hourly() == []
+    assert await entity.async_forecast_daily() == []
