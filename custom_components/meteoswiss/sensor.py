@@ -87,6 +87,7 @@ SENSOR_DESCRIPTIONS: tuple[MeteoSwissSensorEntityDescription, ...] = (
         translation_key="sunshine_10min",
         object_id_name="10 minute sun",
         native_unit_of_measurement=UnitOfTime.MINUTES,
+        device_class=SensorDeviceClass.DURATION,
         data_id="sre000z0",
     ),
     MeteoSwissSensorEntityDescription(
@@ -110,6 +111,7 @@ SENSOR_DESCRIPTIONS: tuple[MeteoSwissSensorEntityDescription, ...] = (
         translation_key="dew_point",
         object_id_name="dew point",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=SensorDeviceClass.TEMPERATURE,
         data_id="tde200s0",
     ),
     MeteoSwissSensorEntityDescription(
@@ -124,6 +126,7 @@ SENSOR_DESCRIPTIONS: tuple[MeteoSwissSensorEntityDescription, ...] = (
         translation_key="wind_speed",
         object_id_name="wind speed",
         native_unit_of_measurement=UnitOfSpeed.KILOMETERS_PER_HOUR,
+        device_class=SensorDeviceClass.WIND_SPEED,
         data_id="fu3010z0",
     ),
     MeteoSwissSensorEntityDescription(
@@ -131,6 +134,7 @@ SENSOR_DESCRIPTIONS: tuple[MeteoSwissSensorEntityDescription, ...] = (
         translation_key="wind_gust",
         object_id_name="wind speed max",
         native_unit_of_measurement=UnitOfSpeed.KILOMETERS_PER_HOUR,
+        device_class=SensorDeviceClass.WIND_SPEED,
         data_id="fu3010z1",
     ),
     # Station pressure (QFE): the air pressure measured at the station's
