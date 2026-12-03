@@ -25,6 +25,7 @@ from .const import (
     CONF_UPDATE_INTERVAL,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
+    entry_unique_id,
 )
 from .coordinator import (
     MeteoSwissClientResult,
@@ -138,6 +139,30 @@ async def async_setup_entry(hass: HomeAssistant, entry: MeteoSwissConfigEntry) -
         PLATFORMS,
     )
 
+    return True
+
+
+async def async_migrate_entry(
+    hass: HomeAssistant, entry: MeteoSwissConfigEntry
+) -> bool:
+    """Migrate entries created by older versions.  The data is not changed."""
+    if entry.version > 1:
+        # Created by a newer version of the integration; cannot downgrade.
+        return False
+    if entry.minor_version < 2:
+        # 1.2: entries get a unique ID, unless an identical entry has it.
+        unique_id = entry_unique_id(entry.data)
+        taken = any(
+            other.unique_id == unique_id
+            for other in hass.config_entries.async_entries(DOMAIN)
+            if other.entry_id != entry.entry_id
+        )
+        hass.config_entries.async_update_entry(
+            entry,
+            unique_id=entry.unique_id or (None if taken else unique_id),
+            minor_version=2,
+        )
+        _LOGGER.debug("Migrated %s to 1.2, unique ID %s", entry.title, entry.unique_id)
     return True
 
 

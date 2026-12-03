@@ -39,6 +39,7 @@ NO_PRECIPITATION_STATION = "No real-time precipitation station"
 
 class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:ignore
     VERSION = 1
+    MINOR_VERSION = 2
 
     def __init__(self):
         """Init FlowHandler."""
