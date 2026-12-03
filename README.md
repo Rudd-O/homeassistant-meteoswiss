@@ -148,6 +148,47 @@ choices:
 
 You do not need to delete and re-add an entry to change it.
 
+## Configuration reference
+
+All settings are made in the user interface.  An entry is one forecast
+with up to two real-time stations; add more entries for more places.
+The same postal code with the same stations cannot be added twice.
+
+### Settings of an entry
+
+| Setting | Where | Default | Allowed values |
+|---|---|---|---|
+| Latitude, longitude | setup, step 1 | the home location of Home Assistant | −90 to 90, −180 to 180; only used to suggest the postal code and the closest stations, not stored |
+| Postal code | setup, step 2; *Reconfigure* | guessed from the location with OpenStreetMap | a Swiss postal code, four digits |
+| Forecast name | setup, step 2; *Reconfigure* | the address guessed from the location | not empty; names the weather entity and the forecast device |
+| Update interval | setup, step 2; *Configure* | 5 minutes | at least 5 minutes |
+| Real-time weather station | setup, step 3; *Reconfigure* | the closest weather station | a station of the list, or *No real-time weather station* |
+| Real-time weather entity names | setup, step 3; *Reconfigure* | the name of the station | not empty when a station is chosen; names the station device and its sensors |
+| Real-time precipitation station | setup, step 3; *Reconfigure* | the closest precipitation station | a station of the list, or *No real-time precipitation station* |
+| Real-time precipitation entity names | setup, step 3; *Reconfigure* | the name of the station | not empty when a station is chosen |
+| Maximum age of measurements | *Configure* | 60 minutes | 30 to 1440 minutes (one day) |
+
+Entries set up by earlier versions with an update interval below five
+minutes keep it until it is changed.
+
+### Fixed values
+
+| What | Value |
+|---|---|
+| Time a download may take | 10 seconds per request, 30 seconds per update |
+| Forecast shown while it cannot be updated | up to 3 hours |
+| Measurement files shared between entries | for 60 seconds |
+| Station list kept | for one day |
+| Station without data, or postal code without forecast, before a repair issue | 1 hour |
+
+### YAML (deprecated)
+
+A configuration in `configuration.yaml` is imported into an entry at
+startup.  Accepted keys under `meteoswiss:`: `name` (required, used for
+the forecast and the stations), `postcode` (required), `station`,
+`precipitation_station`, `precipitation_name` and `update_interval` (in
+minutes).  Use the user interface for new entries.
+
 ## Entities and devices
 
 Every entry creates a *device* for the forecast and one for each
