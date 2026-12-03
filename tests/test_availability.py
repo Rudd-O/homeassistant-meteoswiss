@@ -10,7 +10,14 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-from .conftest import FORECAST_RE, RECORDED_AT, MeteoSwissAPI, fixture_bytes
+from .conftest import (
+    CURRENT_CONDITION_URL,
+    CURRENT_PRECIPITATION_URL,
+    FORECAST_RE,
+    RECORDED_AT,
+    MeteoSwissAPI,
+    fixture_bytes,
+)
 from .helpers import setup_entry
 
 ENTITIES = ("weather.solothurn", "sensor.grenchen_temperature")
@@ -23,7 +30,9 @@ async def _next_update(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> N
 
 
 def _break(api: MeteoSwissAPI) -> None:
-    api.replace(FORECAST_RE, status=503)
+    """MeteoSwiss is down: neither forecast nor measurements."""
+    for url in (FORECAST_RE, CURRENT_CONDITION_URL, CURRENT_PRECIPITATION_URL):
+        api.replace(url, status=503)
 
 
 def _repair(api: MeteoSwissAPI) -> None:
@@ -32,6 +41,8 @@ def _repair(api: MeteoSwissAPI) -> None:
         body=fixture_bytes("forecast_4500.json"),
         content_type="application/json",
     )
+    api.replace(CURRENT_CONDITION_URL, body=fixture_bytes("VQHA80.csv"))
+    api.replace(CURRENT_PRECIPITATION_URL, body=fixture_bytes("VQHA98.csv"))
 
 
 async def test_entities_unavailable_while_service_is_down(

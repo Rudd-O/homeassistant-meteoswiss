@@ -158,8 +158,11 @@ is updated by MeteoSwiss several times a day.  The interval is at least
 five minutes: polling more often loads the free service without fresher
 data.  Entries set up with a shorter interval by earlier versions keep it.
 
-When MeteoSwiss cannot be reached, all entities of the entry become
-unavailable, and one message is logged until the service is back.
+When MeteoSwiss cannot be reached at all, the entities become
+unavailable, and one message is logged until the service is back.  When
+only the forecast or only the measurements fail, the other keeps being
+updated: the last forecast is shown for up to three hours, the last
+measurements until they are older than the maximum age.
 A sensor is also unavailable while its station does not report its
 measurement (for instance sunshine at a precipitation station).
 

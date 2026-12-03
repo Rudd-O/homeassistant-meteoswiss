@@ -4,10 +4,16 @@ import asyncio
 import datetime
 import logging
 import time
-from typing import cast
+from collections.abc import Awaitable
+from typing import TypeVar, cast
 
 from hamsclientfork.aio import parse_conditions, parse_forecast
-from hamsclientfork.client import REQUEST_TIMEOUT, ClientResult, CurrentCondition
+from hamsclientfork.client import (
+    REQUEST_TIMEOUT,
+    ClientResult,
+    CurrentCondition,
+    Forecast,
+)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
@@ -31,11 +37,14 @@ from .const import (
 from .downloads import async_get_downloads
 
 _LOGGER = logging.getLogger(__package__)
+_T = TypeVar("_T")
 MAX_CONTINUOUS_ERROR_TIME = 60 * 60
 # The library gives each request REQUEST_TIMEOUT seconds; the forecast may
 # take two requests in a row (the second bypasses a stale cache).  Leave
 # them the time, plus some for reading the answers.
 UPDATE_TIMEOUT = 2 * REQUEST_TIMEOUT + 10
+# How long the last forecast is shown while the forecast cannot be updated.
+FORECAST_KEEP = datetime.timedelta(hours=3)
 
 
 class MeteoSwissClientResult(ClientResult):
@@ -73,6 +82,8 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
     ) -> None:
         """Initialize."""
         self.max_age = max_age
+        self._failing = {"forecast": False, "measurements": False}
+        self._forecast_downloaded_at = dt_util.utcnow()
         self.first_error: dict[str, float | None] = {
             CONF_REAL_TIME_NAME: None,
             CONF_REAL_TIME_PRECIPITATION_NAME: None,
@@ -168,32 +179,10 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
             )
         return ids
 
-    async def _async_update_data(self) -> MeteoSwissClientResult:
-        """Update data via library."""
-        try:
-            async with asyncio.timeout(UPDATE_TIMEOUT):
-                forecast, (weather_rows, rain_rows) = await asyncio.gather(
-                    self._downloads.forecast(self.postcode),
-                    self._downloads.measurement_rows(),
-                )
-            condition, condition_by_station = parse_conditions(
-                weather_rows, rain_rows, self._stations
-            )
-            data = ClientResult(
-                name=self._display_name,
-                forecast=parse_forecast(forecast),
-                condition=condition,
-                condition_by_station=condition_by_station,
-            )
-        except Exception as exc:
-            # The coordinator logs the first failure and the recovery.
-            raise UpdateFailed(
-                translation_domain=DOMAIN,
-                translation_key="update_failed",
-                translation_placeholders={"error": str(exc) or repr(exc)},
-            ) from exc
-
-        # _LOGGER.debug("Data obtained (%s):\n%s", type(data), pprint.pformat(data))
+    def _check_stations(
+        self, condition_by_station: dict[str, CurrentCondition]
+    ) -> None:
+        """Raise a repair issue for a station without data for an hour."""
         for station, name in (
             (self.weather_station, CONF_REAL_TIME_NAME),
             (
@@ -202,7 +191,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
             ),
         ):
             if station:
-                if not data["condition_by_station"].get(station):
+                if not condition_by_station.get(station):
                     # Oh no.  We could not retrieve the URL.
                     # We try 20 times.  If it does not succeed,
                     # we will induce a config error.
@@ -242,7 +231,9 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
                     self.first_error[name] = None
                     self.error_raised[name] = False
 
-        if not data["forecast"]:
+    def _check_forecast(self, forecast: Forecast | None) -> None:
+        """Raise a repair issue for a postal code without forecast for an hour."""
+        if not forecast:
             # Oh no.  The forecast is empty.
             _LOGGER.warning(
                 "Post code %s provided us with no forecast",
@@ -276,6 +267,95 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
                 )
             self.first_error[CONF_POSTCODE] = None
             self.error_raised[CONF_POSTCODE] = False
+
+    async def _download(self, part: Awaitable[_T]) -> _T | Exception:
+        """Return a download, or the error that stopped it."""
+        try:
+            async with asyncio.timeout(UPDATE_TIMEOUT):
+                return await part
+        except Exception as exc:  # The caller reports it.
+            return exc
+
+    def _part_failed(self, part: str, error: Exception) -> None:
+        if not self._failing[part]:
+            _LOGGER.warning(
+                "Cannot update the %s from MeteoSwiss, showing the last one: %s",
+                part,
+                error,
+            )
+            self._failing[part] = True
+
+    def _part_recovered(self, part: str) -> None:
+        if self._failing[part]:
+            _LOGGER.info("The %s from MeteoSwiss is available again", part)
+            self._failing[part] = False
+
+    async def _async_update_data(self) -> MeteoSwissClientResult:
+        """Download forecast and measurements.
+
+        When only one of them fails, the last data of that part is kept:
+        the forecast for FORECAST_KEEP, the measurements until they are
+        older than the maximum age.
+        """
+        downloaded_forecast, rows = await asyncio.gather(
+            self._download(self._downloads.forecast(self.postcode)),
+            self._download(self._downloads.measurement_rows()),
+        )
+        forecast_error = measurements_error = None
+        forecast: Forecast | None = None
+        condition: list[CurrentCondition] = []
+        condition_by_station: dict[str, CurrentCondition] = {}
+        try:
+            if isinstance(downloaded_forecast, Exception):
+                raise downloaded_forecast
+            forecast = parse_forecast(downloaded_forecast)
+        except Exception as exc:
+            forecast_error = exc
+        try:
+            if isinstance(rows, Exception):
+                raise rows
+            weather_rows, rain_rows = rows
+            condition, condition_by_station = parse_conditions(
+                weather_rows, rain_rows, self._stations
+            )
+        except Exception as exc:
+            measurements_error = exc
+
+        previous = self.data
+        error = forecast_error or measurements_error
+        if error is not None and (
+            previous is None or (forecast_error and measurements_error)
+        ):
+            # The coordinator logs the first failure and the recovery.
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="update_failed",
+                translation_placeholders={"error": str(error) or repr(error)},
+            ) from error
+
+        now = dt_util.utcnow()
+        if forecast_error is not None:
+            self._part_failed("forecast", forecast_error)
+            kept = now - self._forecast_downloaded_at <= FORECAST_KEEP
+            forecast = previous["forecast"] if kept else None
+        else:
+            self._part_recovered("forecast")
+            self._forecast_downloaded_at = now
+            self._check_forecast(forecast)
+        if measurements_error is not None:
+            self._part_failed("measurements", measurements_error)
+            condition = previous["condition"]
+            condition_by_station = previous["condition_by_station"]
+        else:
+            self._part_recovered("measurements")
+            self._check_stations(condition_by_station)
+
+        data = ClientResult(
+            name=self._display_name,
+            forecast=forecast,
+            condition=condition,
+            condition_by_station=condition_by_station,
+        )
 
         newdata = cast(MeteoSwissClientResult, data)
         newdata[CONF_POSTCODE] = self.postcode
