@@ -71,3 +71,13 @@ async def test_import_forecast_only(hass: HomeAssistant) -> None:
         "update_interval": 5,
         "forecast_name": "Ulrichen",
     }
+
+
+async def test_invalid_yaml_is_rejected(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A YAML configuration without postal code is reported, not imported."""
+    assert not await async_setup_component(hass, DOMAIN, {DOMAIN: {"name": "X"}})
+    await hass.async_block_till_done()
+    assert hass.config_entries.async_entries(DOMAIN) == []
+    assert "Invalid config" in caplog.text

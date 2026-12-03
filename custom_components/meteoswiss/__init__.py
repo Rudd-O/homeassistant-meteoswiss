@@ -4,10 +4,12 @@ import datetime
 import logging
 from typing import Literal
 
+import voluptuous as vol
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import CONF_NAME, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.issue_registry import IssueSeverity
 from homeassistant.helpers.typing import ConfigType
@@ -15,6 +17,7 @@ from homeassistant.helpers.typing import ConfigType
 from .const import (
     CONF_FORECAST_NAME,
     CONF_POSTCODE,
+    CONF_PRECIPITATION_NAME,
     CONF_PRECIPITATION_STATION,
     CONF_REAL_TIME_NAME,
     CONF_REAL_TIME_PRECIPITATION_NAME,
@@ -37,6 +40,24 @@ __all__ = [
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.SENSOR, Platform.WEATHER]
+
+# The deprecated YAML configuration, imported into a config entry at startup.
+CONFIG_SCHEMA = vol.Schema(
+    {
+        DOMAIN: vol.Schema(
+            {
+                vol.Required(CONF_NAME): cv.string,
+                vol.Required(CONF_POSTCODE): vol.Coerce(int),
+                vol.Optional(CONF_STATION): cv.string,
+                vol.Optional(CONF_PRECIPITATION_STATION): cv.string,
+                vol.Optional(CONF_PRECIPITATION_NAME): cv.string,
+                vol.Optional(CONF_UPDATE_INTERVAL): vol.Coerce(int),
+            },
+            extra=vol.ALLOW_EXTRA,
+        )
+    },
+    extra=vol.ALLOW_EXTRA,
+)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> Literal[True]:
