@@ -26,7 +26,7 @@
         "error": {
             "cannot_query_address": "OpenStreetMap rifiuta di indovinare l'indirizzo della tua posizione; per favore inserisci le informazioni manualmente",
             "cannot_query_postcode": "OpenStreetMap rifiuta di indovinare il codice postale della tua posizione; per favore inserisci le informazioni manualmente",
-            "lat": "La longitudine fornita non cade tra -90 e 90 gradi",
+            "lat": "La latitudine fornita non cade tra -90 e 90 gradi",
             "lon": "La longitudine fornita non cade tra -180 e 180 gradi",
             "invalid_station_name": "Il nome della stazione è invalido; per favore controlla {station_url} per la lista delle stazioni",
             "invalid_postcode": "Il codice postale è invalido; questa integrazione funziona solo con i codici postali svizzeri",

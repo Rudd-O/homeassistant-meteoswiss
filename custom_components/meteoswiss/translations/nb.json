@@ -26,8 +26,8 @@
         "error": {
             "cannot_query_address": "OpenStreetMap ne ønsket å gueß adresse for din lokasjon; skriv inn informasjonen selv",
             "cannot_query_postcode": "OpenStreetMap ne ønsket å gueß postnummer for din lokasjon; skriv inn informasjonen selv",
-            "lat": "Høyden er utenfor grensene -90 til 90 grader",
-            "lon": "Breddelsen er utenfor grensene -180 til 180 grader",
+            "lat": "Breddegraden er utenfor grensene -90 til 90 grader",
+            "lon": "Lengdegraden er utenfor grensene -180 til 180 grader",
             "invalid_station_name": "Stasjonsnavnet er ugyldig; vennligst sjekk {station_url} for stasjonsliste",
             "invalid_postcode": "Postnummeret er ugyldig. Denne integrasjonen fungerer bare med Sveits' postnummer",
             "forecast_name_empty": "Været navn kan ikke være tomt",
