@@ -1,0 +1,8 @@
+# Configuration of the development tools; the integration itself is
+# described by custom_components/meteoswiss/manifest.json.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["live: talks to the real MeteoSwiss services (run with --live)"]
