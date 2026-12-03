@@ -48,3 +48,14 @@ async def test_forecast_only_entry(hass: HomeAssistant, freezer: object) -> None
     assert state.state == "fog"
     # No station, so no current measurements.
     assert "temperature" not in state.attributes
+
+
+async def test_setup_downloads_data_once(
+    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock, freezer: object
+) -> None:
+    freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
+    await setup_entry(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    downloads = [str(c.request.url).split("?")[0] for c in meteoswiss_api.calls]
+    # Forecast, weather measurements, precipitation measurements.
+    assert len(downloads) == 3, downloads

@@ -55,7 +55,7 @@ async def async_setup_entry(
 ) -> None:
     """Set up weather entity."""
     c: MeteoSwissDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([MeteoSwissWeather(entry.entry_id, c)], True)
+    async_add_entities([MeteoSwissWeather(entry.entry_id, c)])
 
 
 def condition_name_to_first_value(

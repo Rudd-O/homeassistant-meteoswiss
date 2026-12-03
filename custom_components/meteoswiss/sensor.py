@@ -45,8 +45,7 @@ async def async_setup_entry(
             [
                 MeteoSwissSensor(entry.entry_id, typ, c, StationType.WEATHER)
                 for typ in SENSOR_TYPES
-            ],
-            True,
+            ]
         )
     else:
         _LOGGER.debug(
@@ -58,8 +57,7 @@ async def async_setup_entry(
             [
                 MeteoSwissSensor(entry.entry_id, typ, c, StationType.PRECIPITATION)
                 for typ in SENSOR_TYPES
-            ],
-            True,
+            ]
         )
     else:
         _LOGGER.debug(
