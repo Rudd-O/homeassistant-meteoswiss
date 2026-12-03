@@ -12,7 +12,7 @@ from homeassistant.const import CONF_NAME
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.issue_registry import IssueSeverity
 
-from custom_components.meteoswiss.const import (
+from .const import (
     CONF_FORECAST_NAME,
     CONF_LAT,
     CONF_LON,

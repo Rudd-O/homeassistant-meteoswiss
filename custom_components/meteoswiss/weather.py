@@ -27,11 +27,11 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from custom_components.meteoswiss import (
+from . import (
     MeteoSwissClientResult,
     MeteoSwissDataUpdateCoordinator,
 )
-from custom_components.meteoswiss.const import (
+from .const import (
     CODE_TO_CONDITION_MAP,
     CONF_FORECAST_NAME,
     CONF_POSTCODE,
