@@ -7,6 +7,7 @@
     "config_flow": true,
     "dependencies": [],
     "documentation": "https://github.com/Rudd-O/homeassistant-meteoswiss",
+    "integration_type": "service",
     "iot_class": "cloud_polling",
     "issue_tracker": "https://github.com/Rudd-O/homeassistant-meteoswiss/issues",
     "loggers": [
@@ -16,5 +17,5 @@
     "requirements": [
         "hamsclientfork==0.3.0"
     ],
-    "version": "1.4.0"
+    "version": "1.5.0"
 }

@@ -198,3 +198,20 @@ def test_update_timeout_leaves_time_for_the_forecast_retry() -> None:
     from custom_components.meteoswiss.coordinator import UPDATE_TIMEOUT
 
     assert UPDATE_TIMEOUT > 2 * REQUEST_TIMEOUT
+
+
+async def test_manifest_is_valid(hass: HomeAssistant) -> None:
+    """Home Assistant reads the manifest; keys are in the order hassfest wants."""
+    from homeassistant.loader import async_get_integration
+
+    integration = await async_get_integration(hass, DOMAIN)
+    assert integration.integration_type == "service"
+    assert str(integration.version) == integration.manifest["version"]
+    manifest = json.loads(
+        (
+            Path(__file__).parent.parent / "custom_components/meteoswiss/manifest.json"
+        ).read_text()
+    )
+    keys = list(manifest)
+    assert keys[:2] == ["domain", "name"]
+    assert keys[2:] == sorted(keys[2:])
