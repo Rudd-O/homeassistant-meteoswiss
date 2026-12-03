@@ -5,9 +5,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import aiohttp
 import pytest
-import requests
-import responses
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -16,7 +15,7 @@ from homeassistant.helpers import entity_registry as er
 
 from custom_components.meteoswiss.const import DOMAIN
 
-from .conftest import RECORDED_AT, SOLOTHURN_ENTRY_DATA, STATION_URL
+from .conftest import RECORDED_AT, SOLOTHURN_ENTRY_DATA, STATION_URL, MeteoSwissAPI
 from .helpers import TRANSLATIONS, assert_errors_translated, setup_entry
 
 ZURICH = {
@@ -181,11 +180,11 @@ async def test_invalid_input(
 
 
 async def test_station_list_unreachable(
-    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI
 ) -> None:
     entry = await setup_entry(hass)
     meteoswiss_api.replace(
-        responses.GET, STATION_URL, body=requests.ConnectionError("unreachable")
+        STATION_URL, body=aiohttp.ClientConnectionError("unreachable")
     )
     result = await entry.start_reconfigure_flow(hass)
     assert result["type"] is FlowResultType.ABORT

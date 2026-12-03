@@ -6,7 +6,6 @@ import json
 from typing import Any
 
 import pytest
-import responses
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.weather import (
     DOMAIN as WEATHER_DOMAIN,
@@ -19,7 +18,7 @@ from homeassistant.helpers.entity_platform import async_get_platforms
 
 from custom_components.meteoswiss.const import DOMAIN
 
-from .conftest import FORECAST_RE, LOCATIONS, RECORDED_AT, fixture_bytes
+from .conftest import FORECAST_RE, LOCATIONS, RECORDED_AT, MeteoSwissAPI, fixture_bytes
 from .helpers import setup_entry
 
 pytestmark = pytest.mark.usefixtures("meteoswiss_api")
@@ -93,12 +92,11 @@ def _forecast_with_icon(icon: int | None) -> bytes:
 
 
 async def test_unknown_condition_code(
-    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock, freezer: object
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI, freezer: object
 ) -> None:
     """An icon code missing from the mapping is an unknown condition."""
     freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
     meteoswiss_api.replace(
-        responses.GET,
         FORECAST_RE,
         body=_forecast_with_icon(999),
         content_type="application/json",
@@ -114,14 +112,13 @@ async def test_unknown_condition_code(
 @pytest.mark.parametrize(("icon", "condition"), [(1, "sunny"), (101, "clear-night")])
 async def test_condition_codes(
     hass: HomeAssistant,
-    meteoswiss_api: responses.RequestsMock,
+    meteoswiss_api: MeteoSwissAPI,
     freezer: object,
     icon: int,
     condition: str,
 ) -> None:
     freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
     meteoswiss_api.replace(
-        responses.GET,
         FORECAST_RE,
         body=_forecast_with_icon(icon),
         content_type="application/json",
@@ -153,7 +150,7 @@ async def test_hourly_forecast_after_last_hour(
 
 async def test_invalid_legacy_icon_uses_icon_v2(
     hass: HomeAssistant,
-    meteoswiss_api: responses.RequestsMock,
+    meteoswiss_api: MeteoSwissAPI,
     freezer: FrozenDateTimeFactory,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -163,7 +160,6 @@ async def test_invalid_legacy_icon_uses_icon_v2(
     data["currentWeather"]["icon"] = 32767
     data["currentWeather"]["iconV2"] = 1
     meteoswiss_api.replace(
-        responses.GET,
         FORECAST_RE,
         body=json.dumps(data).encode(),
         content_type="application/json",

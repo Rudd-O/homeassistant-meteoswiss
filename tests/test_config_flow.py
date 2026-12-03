@@ -5,9 +5,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import aiohttp
 import pytest
-import requests
-import responses
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -206,11 +205,11 @@ async def test_five_letter_precipitation_station(hass: HomeAssistant) -> None:
 
 
 async def test_no_station_available(
-    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI
 ) -> None:
     """Without any station the flow still offers a forecast-only entry."""
     header = fixture_bytes("stations_fr.csv").split(b"\n")[0] + b"\n"
-    meteoswiss_api.replace(responses.GET, STATION_URL, body=header)
+    meteoswiss_api.replace(STATION_URL, body=header)
     result = await _to_station_step(hass)
     assert result["type"] is FlowResultType.FORM
     assert _default(result, "station") == "No real-time weather station"
@@ -245,10 +244,10 @@ async def test_station_lists_offer_matching_none_option(hass: HomeAssistant) -> 
 
 
 async def test_station_list_unreachable(
-    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI
 ) -> None:
     meteoswiss_api.replace(
-        responses.GET, STATION_URL, body=requests.ConnectionError("unreachable")
+        STATION_URL, body=aiohttp.ClientConnectionError("unreachable")
     )
     result = await _start(hass, 47.2088, 7.5323)
     result = await hass.config_entries.flow.async_configure(

@@ -6,12 +6,11 @@ import logging
 from datetime import timedelta
 
 import pytest
-import responses
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-from .conftest import FORECAST_RE, RECORDED_AT, fixture_bytes
+from .conftest import FORECAST_RE, RECORDED_AT, MeteoSwissAPI, fixture_bytes
 from .helpers import setup_entry
 
 ENTITIES = ("weather.solothurn", "sensor.grenchen_temperature")
@@ -23,13 +22,12 @@ async def _next_update(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> N
     await hass.async_block_till_done(wait_background_tasks=True)
 
 
-def _break(api: responses.RequestsMock) -> None:
-    api.replace(responses.GET, FORECAST_RE, status=503)
+def _break(api: MeteoSwissAPI) -> None:
+    api.replace(FORECAST_RE, status=503)
 
 
-def _repair(api: responses.RequestsMock) -> None:
+def _repair(api: MeteoSwissAPI) -> None:
     api.replace(
-        responses.GET,
         FORECAST_RE,
         body=fixture_bytes("forecast_4500.json"),
         content_type="application/json",
@@ -38,7 +36,7 @@ def _repair(api: responses.RequestsMock) -> None:
 
 async def test_entities_unavailable_while_service_is_down(
     hass: HomeAssistant,
-    meteoswiss_api: responses.RequestsMock,
+    meteoswiss_api: MeteoSwissAPI,
     freezer: FrozenDateTimeFactory,
 ) -> None:
     freezer.move_to(RECORDED_AT)
@@ -59,7 +57,7 @@ async def test_entities_unavailable_while_service_is_down(
 
 async def test_outage_is_logged_once(
     hass: HomeAssistant,
-    meteoswiss_api: responses.RequestsMock,
+    meteoswiss_api: MeteoSwissAPI,
     freezer: FrozenDateTimeFactory,
     caplog: pytest.LogCaptureFixture,
 ) -> None:

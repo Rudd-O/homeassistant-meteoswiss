@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import responses
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util.unit_system import (
@@ -25,7 +24,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.meteoswiss.const import DOMAIN
 
-from .conftest import FIXTURES, RECORDED_AT, SOLOTHURN_ENTRY_DATA
+from .conftest import FIXTURES, RECORDED_AT, SOLOTHURN_ENTRY_DATA, MeteoSwissAPI
 
 ENTRY_ID = "01KTESTENTRY"
 
@@ -128,7 +127,7 @@ async def test_sensor_units_and_classes_are_stable(
 
 
 async def test_existing_entity_ids_survive_reload(
-    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock, freezer: object
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI, freezer: object
 ) -> None:
     """Entities registered by an older version keep their entity IDs."""
     freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
@@ -153,7 +152,7 @@ async def test_existing_entity_ids_survive_reload(
 )
 async def test_upgrade_keeps_entities_units_and_states(
     hass: HomeAssistant,
-    meteoswiss_api: responses.RequestsMock,
+    meteoswiss_api: MeteoSwissAPI,
     hass_storage: dict[str, Any],
     freezer: object,
     units: UnitSystem,

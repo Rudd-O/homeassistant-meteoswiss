@@ -6,16 +6,15 @@ import json
 from datetime import timedelta
 
 import pytest
-import responses
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-from .conftest import FORECAST_RE, RECORDED_AT, SOLOTHURN_ENTRY_DATA
+from .conftest import FORECAST_RE, RECORDED_AT, SOLOTHURN_ENTRY_DATA, MeteoSwissAPI
 from .helpers import TRANSLATIONS, setup_entry
 
 
-def _forecast_calls(api: responses.RequestsMock) -> int:
+def _forecast_calls(api: MeteoSwissAPI) -> int:
     return sum(1 for call in api.calls if FORECAST_RE.match(call.request.url))
 
 
@@ -31,7 +30,7 @@ async def _set_interval(hass: HomeAssistant, entry_id: str, minutes: int) -> dic
 
 
 async def test_default_is_the_interval_of_the_entry(
-    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI
 ) -> None:
     entry = await setup_entry(hass, {**SOLOTHURN_ENTRY_DATA, "update_interval": 7})
     result = await hass.config_entries.options.async_init(entry.entry_id)
@@ -41,7 +40,7 @@ async def test_default_is_the_interval_of_the_entry(
 
 
 async def test_interval_too_low(
-    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI
 ) -> None:
     entry = await setup_entry(hass)
     result = await _set_interval(hass, entry.entry_id, 0)
@@ -53,7 +52,7 @@ async def test_interval_too_low(
 
 
 async def test_new_interval_is_used(
-    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock, freezer: object
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI, freezer: object
 ) -> None:
     freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
     entry = await setup_entry(hass)

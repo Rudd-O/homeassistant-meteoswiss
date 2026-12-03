@@ -17,7 +17,6 @@ from typing import Any
 
 import aiohttp
 import pytest
-import responses
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
     AiohttpClientMockResponse,
@@ -127,12 +126,12 @@ class Call:
     """A request made to a mocked service."""
 
     request: SimpleNamespace
-    # "requests" or "aiohttp" (the session of Home Assistant).
+    # Always "aiohttp" (the session of Home Assistant); tests check it.
     library: str
 
 
 class MeteoSwissAPI:
-    """Recorded answers of the remote services, for requests and aiohttp.
+    """Recorded answers of the remote services, served to aiohttp.
 
     Tests change an answer with :meth:`replace` and see the requests made
     in :attr:`calls`.
@@ -150,12 +149,11 @@ class MeteoSwissAPI:
             (STATION_URL, "stations_fr.csv"),
         ):
             self.replace(
-                "GET", url, body=fixture_bytes(name), content_type="binary/octet-stream"
+                url, body=fixture_bytes(name), content_type="binary/octet-stream"
             )
 
     def replace(
         self,
-        method: str,
         url: Route,
         *,
         body: bytes | Exception = b"",
@@ -191,24 +189,16 @@ def meteoswiss_api(
     """Serve recorded answers for every remote service."""
     api = MeteoSwissAPI()
 
-    def sync_answer(request: Any) -> Answer:
-        return api.answer(request.url, "requests")
-
     async def async_answer(
         method: str, url: URL, data: Any
     ) -> AiohttpClientMockResponse:
         try:
             status, headers, body = api.answer(str(url), "aiohttp")
-        except OSError as exc:
-            # requests' connection errors are OSErrors, like aiohttp's.
-            return AiohttpClientMockResponse(
-                method, url, exc=aiohttp.ClientConnectionError(str(exc))
-            )
+        except aiohttp.ClientError as exc:
+            return AiohttpClientMockResponse(method, url, exc=exc)
         return AiohttpClientMockResponse(
             method, url, status=status, response=body, headers=headers
         )
 
     aioclient_mock.get(re.compile(".*"), side_effect=async_answer)
-    with responses.RequestsMock(assert_all_requests_are_fired=False) as rsps:
-        rsps.add_callback(responses.GET, re.compile(".*"), callback=sync_answer)
-        yield api
+    yield api

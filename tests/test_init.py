@@ -5,7 +5,6 @@ from __future__ import annotations
 from unittest.mock import patch
 
 import pytest
-import responses
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import frame
@@ -35,9 +34,9 @@ async def test_setup_and_unload(hass: HomeAssistant, freezer: object) -> None:
 
 
 async def test_setup_retries_when_service_is_down(
-    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI
 ) -> None:
-    meteoswiss_api.replace(responses.GET, FORECAST_RE, status=503)
+    meteoswiss_api.replace(FORECAST_RE, status=503)
     entry = await setup_entry(hass)
     assert entry.state is ConfigEntryState.SETUP_RETRY
 
@@ -60,7 +59,7 @@ async def test_forecast_only_entry(hass: HomeAssistant, freezer: object) -> None
 
 
 async def test_setup_downloads_data_once(
-    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock, freezer: object
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI, freezer: object
 ) -> None:
     freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
     await setup_entry(hass)
@@ -104,9 +103,9 @@ async def test_entry_without_name_explains_the_error(hass: HomeAssistant) -> Non
 
 
 async def test_update_error_is_translated(
-    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI
 ) -> None:
-    meteoswiss_api.replace(responses.GET, FORECAST_RE, status=503)
+    meteoswiss_api.replace(FORECAST_RE, status=503)
     entry = await setup_entry(hass)
     assert entry.state is ConfigEntryState.SETUP_RETRY
     assert entry.reason is not None
