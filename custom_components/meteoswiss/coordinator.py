@@ -6,11 +6,12 @@ import logging
 import time
 from typing import cast
 
-from hamsclientfork import meteoSwissClient
+from hamsclientfork import AsyncMeteoSwissClient
 from hamsclientfork.client import ClientResult
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.issue_registry import IssueSeverity
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
@@ -104,17 +105,13 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
                 update_interval,
             )
 
-        self.client = meteoSwissClient(  # type:ignore[no-untyped-call]
-            "%s / %s / %s"
-            % (
-                forecast_name,
-                real_time_weather_station_name,
-                real_time_precipitation_station_name,
-            ),
-            postcode,
-            weather_station if weather_station else "NO STATION",
-            precipitation_station if precipitation_station else "NO STATION",
+        self._display_name = "%s / %s / %s" % (
+            forecast_name,
+            real_time_weather_station_name,
+            real_time_precipitation_station_name,
         )
+        self._stations = [s for s in (weather_station, precipitation_station) if s]
+        self.client = AsyncMeteoSwissClient(async_get_clientsession(hass))
         _LOGGER.debug("Client obtained")
 
         super().__init__(
@@ -149,8 +146,8 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
         """Update data via library."""
         try:
             async with asyncio.timeout(15):
-                data = await self.hass.async_add_executor_job(
-                    self.client.get_typed_data,
+                data = await self.client.get_data(
+                    self.postcode, *self._stations, name=self._display_name
                 )
         except Exception as exc:
             # The coordinator logs the first failure and the recovery.

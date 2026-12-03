@@ -13,7 +13,7 @@ from homeassistant.helpers import issue_registry as ir
 
 from custom_components.meteoswiss.const import DOMAIN
 
-from .conftest import FORECAST_RE, RECORDED_AT
+from .conftest import FORECAST_RE, RECORDED_AT, MeteoSwissAPI
 from .helpers import setup_entry
 
 pytestmark = pytest.mark.usefixtures("meteoswiss_api")
@@ -111,3 +111,14 @@ async def test_update_error_is_translated(
     assert entry.state is ConfigEntryState.SETUP_RETRY
     assert entry.reason is not None
     assert entry.reason.startswith("Error fetching data from MeteoSwiss: 503")
+
+
+async def test_data_downloaded_with_the_session_of_home_assistant(
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI, freezer: object
+) -> None:
+    """Updates do not block: they use the aiohttp session of Home Assistant."""
+    freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
+    entry = await setup_entry(hass)
+    await entry.runtime_data.async_refresh()
+    assert len(meteoswiss_api.calls) == 6
+    assert {call.library for call in meteoswiss_api.calls} == {"aiohttp"}

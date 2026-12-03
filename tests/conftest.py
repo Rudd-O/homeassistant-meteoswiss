@@ -127,6 +127,8 @@ class Call:
     """A request made to a mocked service."""
 
     request: SimpleNamespace
+    # "requests" or "aiohttp" (the session of Home Assistant).
+    library: str
 
 
 class MeteoSwissAPI:
@@ -167,9 +169,9 @@ class MeteoSwissAPI:
         answer: Answer = (status, {"Content-Type": content_type}, body)
         self._routes[url] = lambda _url: answer
 
-    def answer(self, url: str) -> Answer:
+    def answer(self, url: str, library: str) -> Answer:
         """Return the answer to a request, or raise the configured error."""
-        self.calls.append(Call(SimpleNamespace(url=url)))
+        self.calls.append(Call(SimpleNamespace(url=url), library))
         for route, handler in self._routes.items():
             if (
                 route.match(url)
@@ -190,13 +192,13 @@ def meteoswiss_api(
     api = MeteoSwissAPI()
 
     def sync_answer(request: Any) -> Answer:
-        return api.answer(request.url)
+        return api.answer(request.url, "requests")
 
     async def async_answer(
         method: str, url: URL, data: Any
     ) -> AiohttpClientMockResponse:
         try:
-            status, headers, body = api.answer(str(url))
+            status, headers, body = api.answer(str(url), "aiohttp")
         except OSError as exc:
             # requests' connection errors are OSErrors, like aiohttp's.
             return AiohttpClientMockResponse(
