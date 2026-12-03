@@ -14,7 +14,7 @@ from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.meteoswiss.const import DOMAIN
 
-from .conftest import LOCATIONS, STATION_URL, fixture_bytes
+from .conftest import LOCATIONS, STATION_URL, MeteoSwissAPI, fixture_bytes
 from .helpers import TRANSLATIONS, assert_errors_translated
 
 pytestmark = pytest.mark.usefixtures("meteoswiss_api")
@@ -259,3 +259,18 @@ async def test_station_list_unreachable(
     assert result["reason"] == "cannot_connect"
     english = json.loads((TRANSLATIONS / "en.json").read_text())
     assert "cannot_connect" in english["config"]["abort"]
+
+
+async def test_flow_uses_the_session_of_home_assistant(
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI
+) -> None:
+    """The flow does not block: it uses the aiohttp session of Home Assistant."""
+    result = await _start(hass, 47.2088, 7.5323)
+    await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {"postcode": "4500", "forecast_name": "Solothurn", "update_interval": 5},
+    )
+    urls = [call.request.url.split("?")[0] for call in meteoswiss_api.calls]
+    assert "https://nominatim.openstreetmap.org/reverse" in urls
+    assert STATION_URL in urls
+    assert {call.library for call in meteoswiss_api.calls} == {"aiohttp"}

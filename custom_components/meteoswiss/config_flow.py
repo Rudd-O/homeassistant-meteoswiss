@@ -4,13 +4,14 @@ import logging
 import re
 from typing import Any
 
-import requests
+import aiohttp
 import voluptuous as vol
-from hamsclientfork import StationType, meteoSwissClient
+from hamsclientfork import AsyncMeteoSwissClient, StationType
 from homeassistant import config_entries
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.issue_registry import IssueSeverity
 
 from .const import (
@@ -114,6 +115,9 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
         """Return the options flow."""
         return MeteoSwissOptionsFlow()
 
+    def _client(self) -> AsyncMeteoSwissClient:
+        return AsyncMeteoSwissClient(async_get_clientsession(self.hass))
+
     def __init__(self):
         """Init FlowHandler."""
         super().__init__()
@@ -210,11 +214,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
                 }
             )
 
-        client = await self.hass.async_add_executor_job(
-            meteoSwissClient,
-            "No display name",
-            user_input.get(CONF_POSTCODE) if user_input else None,
-        )
+        client = self._client()
 
         errors = {}
         if user_input is not None:
@@ -233,12 +233,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
             )
         else:
             try:
-                geodata = await self.hass.async_add_executor_job(
-                    client.getGeoData,
-                    self._lat,
-                    self._lon,
-                    USER_AGENT,
-                )
+                geodata = await client.get_geo_data(self._lat, self._lon, USER_AGENT)
                 guessed_postal_code = str(
                     geodata.get("address", {}).get(
                         "postcode",
@@ -300,29 +295,19 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
     async def _get_all_stations_and_closest_one(
         self, client, lat, lon, station_type
     ) -> tuple[str, str, str]:
-        default_station = await self.hass.async_add_executor_job(
-            client.get_closest_station,
-            lat,
-            lon,
-            station_type,
-        )
+        default_station = await client.get_closest_station(lat, lon, station_type)
         if default_station:
-            default_station_name = await self.hass.async_add_executor_job(
-                client.get_station_name, default_station
-            )
+            default_station_name = await client.get_station_name(default_station)
         else:
             default_station_name = ""
         all_stations = await self._station_choices(client, station_type)
         return default_station, default_station_name, all_stations
 
     async def _station_choices(
-        self, client: meteoSwissClient, station_type: StationType
+        self, client: AsyncMeteoSwissClient, station_type: StationType
     ) -> dict[str, str]:
         """Return the stations of a type, labels to codes; first no station."""
-        stations = await self.hass.async_add_executor_job(
-            client.get_all_stations,
-            station_type,
-        )
+        stations = await client.get_all_stations(station_type)
         none_label = (
             NO_PRECIPITATION_STATION
             if station_type == StationType.PRECIPITATION
@@ -372,11 +357,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
                 }
             )
 
-        client = await self.hass.async_add_executor_job(
-            meteoSwissClient,
-            "No display name",
-            self._postcode,
-        )
+        client = self._client()
 
         try:
             (
@@ -398,7 +379,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
                 self._lat,
                 self._lon,
             )
-        except requests.RequestException as exc:
+        except (aiohttp.ClientError, TimeoutError) as exc:
             _LOGGER.warning("Cannot download the MeteoSwiss station list: %s", exc)
             return self.async_abort(reason="cannot_connect")
 
@@ -505,15 +486,13 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
         The entities and their IDs are kept; their devices follow the stations.
         """
         entry = self._get_reconfigure_entry()
-        client = await self.hass.async_add_executor_job(
-            meteoSwissClient, "No display name", entry.data[CONF_POSTCODE]
-        )
+        client = self._client()
         try:
             weather_stations = await self._station_choices(client, StationType.WEATHER)
             precipitation_stations = await self._station_choices(
                 client, StationType.PRECIPITATION
             )
-        except requests.RequestException as exc:
+        except (aiohttp.ClientError, TimeoutError) as exc:
             _LOGGER.warning("Cannot download the MeteoSwiss station list: %s", exc)
             return self.async_abort(reason="cannot_connect")
 
