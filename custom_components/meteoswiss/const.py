@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from enum import StrEnum
-from typing import TypedDict
+from typing import Any, TypedDict
 
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import (
@@ -30,6 +31,15 @@ CONF_LAT = "latitude"
 CONF_LON = "longitude"
 
 DEFAULT_UPDATE_INTERVAL = 5
+
+
+def entry_unique_id(data: Mapping[str, Any]) -> str:
+    """Return the unique ID of a config entry: postal code and stations."""
+    return "-".join(
+        str(data.get(key) or "")
+        for key in (CONF_POSTCODE, CONF_STATION, CONF_PRECIPITATION_STATION)
+    )
+
 
 USER_AGENT = "MeteoSwiss Home Assistant integration"
 

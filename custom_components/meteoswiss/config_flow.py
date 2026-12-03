@@ -27,6 +27,7 @@ from .const import (
     DOMAIN,
     STATION_URL,
     USER_AGENT,
+    entry_unique_id,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -437,6 +438,8 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
             "step user three: finishing with %s",
             data,
         )
+        await self.async_set_unique_id(entry_unique_id(data))
+        self._abort_if_unique_id_configured()
         return self.async_create_entry(
             title=title,
             data=data,
@@ -472,6 +475,8 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
 
         # The YAML configuration is imported at every start of Home Assistant.
         self._async_abort_entries_match(data)
+        await self.async_set_unique_id(entry_unique_id(data))
+        self._abort_if_unique_id_configured()
 
         return self.async_create_entry(
             title=data[CONF_FORECAST_NAME],
