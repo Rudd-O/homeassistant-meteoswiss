@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 import pytest
 import responses
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import frame
+
+from custom_components.meteoswiss.const import DOMAIN
 
 from .conftest import FORECAST_RE, RECORDED_AT
 from .helpers import setup_entry
@@ -59,3 +64,17 @@ async def test_setup_downloads_data_once(
     downloads = [str(c.request.url).split("?")[0] for c in meteoswiss_api.calls]
     # Forecast, weather measurements, precipitation measurements.
     assert len(downloads) == 3, downloads
+
+
+async def test_coordinator_knows_its_entry(
+    hass: HomeAssistant, freezer: object
+) -> None:
+    freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
+    with patch(
+        "homeassistant.helpers.frame.report_usage", wraps=frame.report_usage
+    ) as report:
+        entry = await setup_entry(hass)
+    coordinator = hass.data[DOMAIN][entry.entry_id]
+    assert coordinator.config_entry is entry
+    # Home Assistant reports coordinators that rely on the context variable.
+    assert not any("ContextVar" in str(c.args) for c in report.call_args_list)

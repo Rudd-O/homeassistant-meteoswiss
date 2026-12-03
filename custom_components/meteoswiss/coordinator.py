@@ -8,6 +8,7 @@ from typing import cast
 
 from hamsclientfork import meteoSwissClient
 from hamsclientfork.client import ClientResult
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.issue_registry import IssueSeverity
@@ -57,6 +58,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
         real_time_weather_station_name: str | None,
         precipitation_station: str | None,
         real_time_precipitation_station_name: str | None,
+        config_entry: ConfigEntry | None = None,
     ) -> None:
         """Initialize."""
         self.first_error: dict[str, float | None] = {
@@ -115,6 +117,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=config_entry,
             name=DOMAIN,
             update_interval=update_interval,
         )
