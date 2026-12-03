@@ -21,7 +21,8 @@
         "abort": {
             "already_configured": "Giai configurà",
             "unknown": "Sbranza nunenconuschenta: plaschair da retrair pli tard",
-            "cannot_connect": "Betg pussaivel da connectar cun MeteoSvizra; empruvai pli tard anc ina giada"
+            "cannot_connect": "Betg pussaivel da connectar cun MeteoSvizra; empruvai pli tard anc ina giada",
+            "reconfigure_successful": "Las configuraziuns èn vegnidas midadas"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap n'ha betg vulì engiavinar l'adressa per Vossa plazza; As inditgai p.pl. las infurmaziuns a maun",
@@ -61,6 +62,18 @@
                 },
                 "description": "La staziun meteorologica per propi serva a sondar l'aura actuala a la staziun e la furnescha sco sensurs. Eleger l'emprima varianta da la glista impedescha sensurs da l'aura en temp real.\n\nI vegn tschernida ina staziun meteorologica, serva ils nums da las unitads en temp real, il champ per numnar las unitads en temp real (sensurs).  Sch'i na vegn tschernida nagina staziun, ignoreschan ins ils nums dal sectur real.\n{station_url} numna las staziuns meteorologicas che stattan a disposiziun.",
                 "title": "Aura per propi"
+            },
+            "reconfigure": {
+                "title": "Midar las configuraziuns da MeteoSvizra",
+                "description": "Mida il numer postal da la prognosa, las staziuns en temp real ed lur nums. Las entitads ed lur IDs restan.\n\nLa emprima opziun d'ina glista da staziuns allontanescha ils sensurs da quella staziun.\n\n{station_url} enumerescha las staziuns en temp real disponiblas.",
+                "data": {
+                    "postcode": "Postcode",
+                    "forecast_name": "la previsiun (aura) num da l'interpresa",
+                    "station": "Staziun meteorologia per propi",
+                    "real_time_name": "Nums d'unitad per propi",
+                    "precipitation_station": "Staziun da precipitaziuns per propi",
+                    "real_time_precipitation_name": "Drecipitaziuns en temp real"
+                }
             }
         }
     },

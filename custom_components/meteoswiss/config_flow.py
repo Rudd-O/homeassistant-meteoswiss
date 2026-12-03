@@ -39,6 +39,25 @@ NO_STATION = "No real-time weather station"
 NO_PRECIPITATION_STATION = "No real-time precipitation station"
 
 
+# The settings of an entry the reconfiguration flow replaces.
+_RECONFIGURABLE = (
+    CONF_POSTCODE,
+    CONF_FORECAST_NAME,
+    CONF_STATION,
+    CONF_REAL_TIME_NAME,
+    CONF_PRECIPITATION_STATION,
+    CONF_REAL_TIME_PRECIPITATION_NAME,
+)
+
+
+def _label(choices: dict[str, str], code: str | None) -> str:
+    """Return the label of a station; the first (no station) if it is gone."""
+    for label, value in choices.items():
+        if code and value == code:
+            return label
+    return next(iter(choices))
+
+
 def _validate_stations(
     user_input: dict[str, Any],
     weather_stations: dict[str, str],
@@ -293,6 +312,13 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
             )
         else:
             default_station_name = ""
+        all_stations = await self._station_choices(client, station_type)
+        return default_station, default_station_name, all_stations
+
+    async def _station_choices(
+        self, client: meteoSwissClient, station_type: StationType
+    ) -> dict[str, str]:
+        """Return the stations of a type, labels to codes; first no station."""
         stations = await self.hass.async_add_executor_job(
             client.get_all_stations,
             station_type,
@@ -302,18 +328,11 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
             if station_type == StationType.PRECIPITATION
             else NO_STATION
         )
-        all_stations = {none_label: ""}
-        all_stations.update(
-            {
-                "%s (%s)"
-                % (
-                    value["name"],
-                    key,
-                ): key
-                for key, value in stations.items()
-            }
+        choices = {none_label: ""}
+        choices.update(
+            {"%s (%s)" % (value["name"], key): key for key, value in stations.items()}
         )
-        return default_station, default_station_name, all_stations
+        return choices
 
     async def async_step_user_three(self, user_input=None):
         """Handle the step of setup."""
@@ -476,6 +495,109 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
         return self.async_create_entry(
             title=title,
             data=data,
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Change the postal code, the stations and their names of an entry.
+
+        The entities and their IDs are kept; their devices follow the stations.
+        """
+        entry = self._get_reconfigure_entry()
+        client = await self.hass.async_add_executor_job(
+            meteoSwissClient, "No display name", entry.data[CONF_POSTCODE]
+        )
+        try:
+            weather_stations = await self._station_choices(client, StationType.WEATHER)
+            precipitation_stations = await self._station_choices(
+                client, StationType.PRECIPITATION
+            )
+        except requests.RequestException as exc:
+            _LOGGER.warning("Cannot download the MeteoSwiss station list: %s", exc)
+            return self.async_abort(reason="cannot_connect")
+
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if not re.match(r"^\d{4}$", str(user_input[CONF_POSTCODE])):
+                errors[CONF_POSTCODE] = "invalid_postcode"
+            forecast_name = str(user_input[CONF_FORECAST_NAME]).strip()
+            if not forecast_name:
+                errors[CONF_FORECAST_NAME] = "forecast_name_empty"
+            (
+                weather_station,
+                real_time_weather_name,
+                precipitation_station,
+                real_time_precipitation_name,
+            ) = _validate_stations(
+                user_input, weather_stations, precipitation_stations, errors
+            )
+            if not errors:
+                data: dict[str, Any] = {
+                    key: value
+                    for key, value in entry.data.items()
+                    if key not in _RECONFIGURABLE
+                }
+                data[CONF_POSTCODE] = int(user_input[CONF_POSTCODE])
+                data[CONF_FORECAST_NAME] = forecast_name
+                if weather_station:
+                    data[CONF_STATION] = weather_station
+                    data[CONF_REAL_TIME_NAME] = real_time_weather_name
+                if precipitation_station:
+                    data[CONF_PRECIPITATION_STATION] = precipitation_station
+                    data[CONF_REAL_TIME_PRECIPITATION_NAME] = (
+                        real_time_precipitation_name
+                    )
+                unique_id = entry_unique_id(data)
+                if unique_id != entry.unique_id:
+                    await self.async_set_unique_id(unique_id)
+                    self._abort_if_unique_id_configured()
+                title = " / ".join(
+                    name
+                    for name in (
+                        forecast_name,
+                        real_time_weather_name,
+                        real_time_precipitation_name,
+                    )
+                    if name
+                )
+                return self.async_update_reload_and_abort(
+                    entry, unique_id=unique_id, title=title, data=data
+                )
+            suggested = user_input
+        else:
+            suggested = {
+                CONF_POSTCODE: str(entry.data[CONF_POSTCODE]),
+                # As in async_setup_entry, for entries of older versions.
+                CONF_FORECAST_NAME: entry.data.get(CONF_FORECAST_NAME)
+                or entry.data.get(CONF_REAL_TIME_NAME)
+                or entry.data.get(CONF_NAME, ""),
+                CONF_STATION: _label(weather_stations, entry.data.get(CONF_STATION)),
+                CONF_REAL_TIME_NAME: entry.data.get(CONF_REAL_TIME_NAME, ""),
+                CONF_PRECIPITATION_STATION: _label(
+                    precipitation_stations, entry.data.get(CONF_PRECIPITATION_STATION)
+                ),
+                CONF_REAL_TIME_PRECIPITATION_NAME: entry.data.get(
+                    CONF_REAL_TIME_PRECIPITATION_NAME, ""
+                ),
+            }
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_POSTCODE): str,
+                vol.Required(CONF_FORECAST_NAME): str,
+                vol.Required(CONF_STATION): vol.In(list(weather_stations)),
+                vol.Optional(CONF_REAL_TIME_NAME): str,
+                vol.Required(CONF_PRECIPITATION_STATION): vol.In(
+                    list(precipitation_stations)
+                ),
+                vol.Optional(CONF_REAL_TIME_PRECIPITATION_NAME): str,
+            }
+        )
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(schema, suggested),
+            errors=errors,
+            description_placeholders={"station_url": STATION_URL},
         )
 
     async def async_step_import(self, import_config: dict[str, Any]):

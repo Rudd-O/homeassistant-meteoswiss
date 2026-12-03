@@ -21,7 +21,8 @@
         "abort": {
             "already_configured": "Byen er allerede konfigurert",
             "unknown": "Ukjent feil: prøv på nytt senere",
-            "cannot_connect": "Kunne ikke koble til MeteoSveits; prøv på nytt senere"
+            "cannot_connect": "Kunne ikke koble til MeteoSveits; prøv på nytt senere",
+            "reconfigure_successful": "Innstillingene ble endret"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap ne ønsket å gueß adresse for din lokasjon; skriv inn informasjonen selv",
@@ -61,6 +62,18 @@
                 },
                 "description": "Sanntids værstatonen brukes til å lete opp aktuell været ved stasjonen og å gi disse som sensorer. Hvis du velger første alternativ i listen, deaktiverer dette sanntids- og sensorenheter.\\n\\nHvis en værstasjon blir valgt, brukes feltet for navn på sanntids- og sensorenheter til å navngi sanntids- (sensore) enheter. Hvis ingen stasjon blir valgt, ignoreres feltet for navn på sanntids- og sensorenheter.\\n\\n{station_url} viser listen over tillgjengelige sanntids værstationer.",
                 "title": "Sanntidsvær"
+            },
+            "reconfigure": {
+                "title": "Endre MeteoSveits-innstillinger",
+                "description": "Endre postnummeret for værvarselet, sanntidsstasjonene og navnene deres. Entitetene og ID-ene deres beholdes.\n\nDet første valget i en stasjonsliste fjerner sensorene til den stasjonen.\n\n{station_url} viser de tilgjengelige sanntidsstasjonene.",
+                "data": {
+                    "postcode": "Postnummer",
+                    "forecast_name": "Været navn (vær) enhetsnavn",
+                    "station": "Sanntidsværstasjon",
+                    "real_time_name": "Navn på sanntids- og vær-entiteter",
+                    "precipitation_station": "Sanntids-nedbørstasjon",
+                    "real_time_precipitation_name": "Navn på sanntids- og nedbørs-entiteter"
+                }
             }
         }
     },

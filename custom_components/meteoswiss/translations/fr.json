@@ -21,7 +21,8 @@
         "abort": {
             "already_configured": "Déjà configurée",
             "unknown": "Erreur inconnue : veuillez réessayer plus tard",
-            "cannot_connect": "Impossible de se connecter à MétéoSuisse ; veuillez réessayer plus tard"
+            "cannot_connect": "Impossible de se connecter à MétéoSuisse ; veuillez réessayer plus tard",
+            "reconfigure_successful": "Les paramètres ont été modifiés"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap a refusé de deviner l'adresse pour votre emplacement; veuillez entrer les informations manuellement",
@@ -61,6 +62,18 @@
                 },
                 "description": "La station météorologique en temps réel est utilisée pour consulter les conditions météorologiques actuelles de la station et les fournir en tant que capteur. La sélection de la première option de la liste désactive les capteurs en temps réel. \n- Si une station météorologique est sélectionnée, le champ des noms d'entités en temps réel est utilisé pour nommer les entités en temps réel (capteurs). Si aucune station n'est choisie, le champ des noms des entités en temps réel est ignoré.\n- {station_url} dresse la liste des stations météorologiques en temps réel disponibles.",
                 "title": "Météo en temps réel"
+            },
+            "reconfigure": {
+                "title": "Modifier les paramètres MétéoSuisse",
+                "description": "Modifiez le code postal des prévisions, les stations en temps réel et leurs noms. Les entités et leurs identifiants sont conservés.\n\nLa première option d'une liste de stations supprime les capteurs de cette station.\n\n{station_url} liste les stations en temps réel disponibles.",
+                "data": {
+                    "postcode": "Code postal",
+                    "forecast_name": "Nom de l'entité des prévisions (entity name)",
+                    "station": "Station météo en temps réel",
+                    "real_time_name": "Noms des entités météo",
+                    "precipitation_station": "Station météo en temps réel pour la précipitation",
+                    "real_time_precipitation_name": "Noms des entités pour la précipitation"
+                }
             }
         }
     },
