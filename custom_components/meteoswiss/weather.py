@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import datetime
 import logging
 import pprint
 
@@ -25,6 +24,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CODE_TO_CONDITION_MAP,
@@ -264,7 +264,7 @@ class MeteoSwissWeather(
             return None
         fcdata_out: list[Forecast] = []
         # Skip the first element - it's the forecast for the current day
-        now = datetime.datetime.now(datetime.timezone.utc)
+        now = dt_util.utcnow()
         forecast_data = self._forecastData["regionHourlyForecast"]
         biggers = [f["time"] > now for f in forecast_data]
         try:
