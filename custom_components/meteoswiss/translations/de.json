@@ -63,5 +63,10 @@
                 "title": "Echtzeit-Wetter- und Niederschlagsstationen"
             }
         }
+    },
+    "exceptions": {
+        "improperly_configured": {
+            "message": "Der Konfigurationseintrag {entry_id} hat keinen Namen; entferne ihn und richte MeteoSchweiz neu ein"
+        }
     }
 }

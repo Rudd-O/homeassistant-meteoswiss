@@ -9,6 +9,7 @@ import responses
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import frame
+from homeassistant.helpers import issue_registry as ir
 
 from custom_components.meteoswiss.const import DOMAIN
 
@@ -88,3 +89,15 @@ def test_parallel_updates_declared() -> None:
 
     assert sensor.PARALLEL_UPDATES == 0
     assert weather.PARALLEL_UPDATES == 0
+
+
+async def test_entry_without_name_explains_the_error(hass: HomeAssistant) -> None:
+    entry = await setup_entry(hass, {"postcode": 4500}, entry_id="BROKEN")
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert entry.reason == (
+        "The configuration entry BROKEN has no name; "
+        "remove it and set up MeteoSwiss again"
+    )
+    assert ir.async_get(hass).async_get_issue(
+        DOMAIN, f"BROKEN_improperly_configured_{DOMAIN}"
+    )

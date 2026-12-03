@@ -63,5 +63,10 @@
                 "title": "Meteo in tempo reale"
             }
         }
+    },
+    "exceptions": {
+        "improperly_configured": {
+            "message": "La voce di configurazione {entry_id} non ha un nome; rimuovila e configura di nuovo MeteoSvizzera"
+        }
     }
 }

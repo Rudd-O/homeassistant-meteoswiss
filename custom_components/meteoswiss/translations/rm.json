@@ -63,5 +63,10 @@
                 "title": "Aura per propi"
             }
         }
+    },
+    "exceptions": {
+        "improperly_configured": {
+            "message": "L'endataziun da configuraziun {entry_id} n'ha nagin num; stizzai ella e configurai danovamain MeteoSvizra"
+        }
     }
 }

@@ -7,6 +7,7 @@ from typing import Literal
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import CONF_NAME, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.issue_registry import IssueSeverity
 from homeassistant.helpers.typing import ConfigType
@@ -79,7 +80,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: MeteoSwissConfigEntry) -
                 "entry_id": entry_id,
             },
         )
-        return False
+        raise ConfigEntryError(
+            translation_domain=DOMAIN,
+            translation_key="improperly_configured",
+            translation_placeholders={"entry_id": entry_id},
+        )
 
     interval = datetime.timedelta(
         seconds=entry.data.get(

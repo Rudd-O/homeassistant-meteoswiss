@@ -63,5 +63,10 @@
                 "title": "Météo en temps réel"
             }
         }
+    },
+    "exceptions": {
+        "improperly_configured": {
+            "message": "L'entrée de configuration {entry_id} n'a pas de nom ; supprimez-la et configurez à nouveau MétéoSuisse"
+        }
     }
 }
