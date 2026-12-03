@@ -20,7 +20,8 @@
     "config": {
         "abort": {
             "already_configured": "Già configurato",
-            "unknown": "Errore sconosciuto: per favore riprova più tardi"
+            "unknown": "Errore sconosciuto: per favore riprova più tardi",
+            "cannot_connect": "Impossibile connettersi a MeteoSvizzera; per favore riprova più tardi"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap rifiuta di indovinare l'indirizzo della tua posizione; per favore inserisci le informazioni manualmente",

@@ -4,6 +4,7 @@ import logging
 import re
 from typing import Any
 
+import requests
 import voluptuous as vol
 from hamsclientfork import StationType, meteoSwissClient
 from homeassistant import config_entries
@@ -303,25 +304,29 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
             self._postcode,
         )
 
-        (
-            default_weather_station,
-            default_weather_station_name,
-            weather_stations,
-        ) = await self._get_all_weather_stations_and_closest_one(
-            client,
-            self._lat,
-            self._lon,
-        )
+        try:
+            (
+                default_weather_station,
+                default_weather_station_name,
+                weather_stations,
+            ) = await self._get_all_weather_stations_and_closest_one(
+                client,
+                self._lat,
+                self._lon,
+            )
 
-        (
-            default_precipitation_station,
-            default_precipitation_station_name,
-            precipitation_stations,
-        ) = await self._get_all_precipitation_stations_and_closest_one(
-            client,
-            self._lat,
-            self._lon,
-        )
+            (
+                default_precipitation_station,
+                default_precipitation_station_name,
+                precipitation_stations,
+            ) = await self._get_all_precipitation_stations_and_closest_one(
+                client,
+                self._lat,
+                self._lon,
+            )
+        except requests.RequestException as exc:
+            _LOGGER.warning("Cannot download the MeteoSwiss station list: %s", exc)
+            return self.async_abort(reason="cannot_connect")
 
         errors: dict[str, str] = {}
         if user_input is not None:

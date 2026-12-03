@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import pytest
+import requests
 import responses
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
@@ -13,7 +15,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from custom_components.meteoswiss.const import DOMAIN
 
 from .conftest import LOCATIONS, STATION_URL, fixture_bytes
-from .helpers import assert_errors_translated
+from .helpers import TRANSLATIONS, assert_errors_translated
 
 pytestmark = pytest.mark.usefixtures("meteoswiss_api")
 
@@ -240,3 +242,20 @@ async def test_station_lists_offer_matching_none_option(hass: HomeAssistant) -> 
     assert rain[0] == "No real-time precipitation station"
     assert "Grenchen (GRE)" in weather and "Grenchen (GRE)" not in rain
     assert "Stetten (AGSTE)" in rain and "Stetten (AGSTE)" not in weather
+
+
+async def test_station_list_unreachable(
+    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock
+) -> None:
+    meteoswiss_api.replace(
+        responses.GET, STATION_URL, body=requests.ConnectionError("unreachable")
+    )
+    result = await _start(hass, 47.2088, 7.5323)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {"postcode": "4500", "forecast_name": "Solothurn", "update_interval": 5},
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "cannot_connect"
+    english = json.loads((TRANSLATIONS / "en.json").read_text())
+    assert "cannot_connect" in english["config"]["abort"]

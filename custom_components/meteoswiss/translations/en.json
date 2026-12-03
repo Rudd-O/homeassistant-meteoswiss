@@ -20,7 +20,8 @@
     "config": {
         "abort": {
             "already_configured": "Already configured",
-            "unknown": "Unknown error: please retry later"
+            "unknown": "Unknown error: please retry later",
+            "cannot_connect": "Failed to connect to MeteoSwiss; please try again later"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap refused to guess the address for your location; please enter the information manually",
