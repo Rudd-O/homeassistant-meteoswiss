@@ -343,9 +343,15 @@ Information on the provided values is available at
 
 This integration uses:
 
-* https://nominatim.openstreetmap.org to guess your post code
-* https://data.geo.admin.ch/ for current weather conditions
-* https://www.meteosuisse.admin.ch for forecast
+* https://nominatim.openstreetmap.org, only while you set up an entry,
+  to guess your postal code from the latitude and longitude you confirm
+* https://data.geo.admin.ch/ for the measurements of the stations and
+  the station list
+* https://app-prod-ws.meteoswiss-app.ch, the service of the MeteoSwiss
+  app, for the forecast of your postal code
+
+The diagnostics you download for a bug report leave out your postal code
+and the names you chose.
 
 ## Origins of this work
 
@@ -360,6 +366,31 @@ then reinstalling the integration through this repository.
 1. First remove any successfully-setup "Meteo Swiss" (note the space) integrations.
 2. Remove the integration itself from HACS.
 3. Remove the YAML config you might have been using before.
-3. Add this repository as a custom integration repo in HACS, then install it to your Home Assistant.  See above for installation instructions.
-4. Restart Home Assistant.
-4. Now you can add the integration in Devices & Settings.  See above for setup instructions.
+4. Add this repository as a custom integration repo in HACS, then install it to your Home Assistant.  See above for installation instructions.
+5. Restart Home Assistant.
+6. Now you can add the integration in Devices & Settings.  See above for setup instructions.
+
+## Development
+
+The tests use
+[pytest-homeassistant-custom-component](https://github.com/MatthewFlamm/pytest-homeassistant-custom-component)
+and answers of the MeteoSwiss services recorded in `tests/fixtures`, so
+they run offline.  With Python 3.14:
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements_test.txt mypy ruff
+pip install hamsclientfork==0.3.0           # the requirement of manifest.json
+pytest --cov=custom_components.meteoswiss   # CI requires 95% coverage
+pytest -m live --live tests/test_live.py    # against the real services
+ruff check . && ruff format --check . && mypy
+```
+
+`tests/test_compat.py` holds the entity IDs, names, units and states of
+the released version, and upgrades a recorded installation of it; a
+change that fails it would break existing installations.
+
+Changes are listed in [CHANGELOG.md](CHANGELOG.md).  To release, set
+`version` in `custom_components/meteoswiss/manifest.json`, add the
+changes to the changelog and publish a GitHub release with the tag
+`vX.Y.Z`; HACS offers it to users.
