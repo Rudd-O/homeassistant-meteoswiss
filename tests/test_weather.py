@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 import responses
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.weather import (
     DOMAIN as WEATHER_DOMAIN,
 )
@@ -124,3 +125,13 @@ async def test_condition_codes(
     )
     await setup_entry(hass)
     assert hass.states.get("weather.solothurn").state == condition
+
+
+async def test_hourly_forecast_after_last_hour(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """When the data is outdated, the hourly forecast is empty, not an error."""
+    freezer.move_to(RECORDED_AT)
+    await setup_entry(hass)
+    freezer.move_to("2026-12-30T00:00:00+00:00")
+    assert await _forecast(hass, "weather.solothurn", "hourly") == []

@@ -267,7 +267,7 @@ class MeteoSwissWeather(
         biggers = [f["time"] > now for f in forecast_data]
         try:
             idx = biggers.index(True)
-        except IndexError:
+        except ValueError:  # every hour of the forecast is in the past
             return fcdata_out
         try:
             for forecast in forecast_data[idx - 1 :]:
