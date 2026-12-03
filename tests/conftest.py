@@ -9,12 +9,20 @@ only run with ``--live``.
 from __future__ import annotations
 
 import re
-from collections.abc import Generator
+from collections.abc import Callable, Generator
+from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
+import aiohttp
 import pytest
 import responses
+from pytest_homeassistant_custom_component.test_util.aiohttp import (
+    AiohttpClientMocker,
+    AiohttpClientMockResponse,
+)
+from yarl import URL
 
 from custom_components.meteoswiss.const import (
     CONF_FORECAST_NAME,
@@ -96,8 +104,8 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Enable custom integrations in all tests."""
 
 
-def _forecast(request: Any) -> tuple[int, dict[str, str], bytes]:
-    match = FORECAST_RE.match(request.url)
+def _forecast(url: str) -> tuple[int, dict[str, str], bytes]:
+    match = FORECAST_RE.match(url)
     assert match is not None
     path = FIXTURES / f"forecast_{match.group(1)}.json"
     if not path.exists():
@@ -105,28 +113,100 @@ def _forecast(request: Any) -> tuple[int, dict[str, str], bytes]:
     return 200, {"Content-Type": "application/json"}, path.read_bytes()
 
 
-def _nominatim(request: Any) -> tuple[int, dict[str, str], bytes]:
-    name = (
-        "nominatim_2540.json" if "lat=47.19" in request.url else "nominatim_4500.json"
-    )
+def _nominatim(url: str) -> tuple[int, dict[str, str], bytes]:
+    name = "nominatim_2540.json" if "lat=47.19" in url else "nominatim_4500.json"
     return 200, {"Content-Type": "application/json"}, fixture_bytes(name)
 
 
-@pytest.fixture
-def meteoswiss_api() -> Generator[responses.RequestsMock]:
-    """Serve recorded answers for every remote service."""
-    with responses.RequestsMock(assert_all_requests_are_fired=False) as rsps:
-        rsps.add_callback(responses.GET, FORECAST_RE, callback=_forecast)
-        rsps.add_callback(responses.GET, NOMINATIM_RE, callback=_nominatim)
+type Answer = tuple[int, dict[str, str], bytes]
+type Route = str | re.Pattern[str]
+
+
+@dataclass
+class Call:
+    """A request made to a mocked service."""
+
+    request: SimpleNamespace
+
+
+class MeteoSwissAPI:
+    """Recorded answers of the remote services, for requests and aiohttp.
+
+    Tests change an answer with :meth:`replace` and see the requests made
+    in :attr:`calls`.
+    """
+
+    def __init__(self) -> None:
+        self.calls: list[Call] = []
+        self._routes: dict[Route, Callable[[str], Answer] | Exception] = {
+            FORECAST_RE: _forecast,
+            NOMINATIM_RE: _nominatim,
+        }
         for url, name in (
             (CURRENT_CONDITION_URL, "VQHA80.csv"),
             (CURRENT_PRECIPITATION_URL, "VQHA98.csv"),
             (STATION_URL, "stations_fr.csv"),
         ):
-            rsps.add(
-                responses.GET,
-                url,
-                body=fixture_bytes(name),
-                content_type="binary/octet-stream",
+            self.replace(
+                "GET", url, body=fixture_bytes(name), content_type="binary/octet-stream"
             )
-        yield rsps
+
+    def replace(
+        self,
+        method: str,
+        url: Route,
+        *,
+        body: bytes | Exception = b"",
+        status: int = 200,
+        content_type: str = "text/plain",
+    ) -> None:
+        """Answer requests to url with body (or raise it) and status."""
+        if isinstance(body, Exception):
+            self._routes[url] = body
+            return
+        answer: Answer = (status, {"Content-Type": content_type}, body)
+        self._routes[url] = lambda _url: answer
+
+    def answer(self, url: str) -> Answer:
+        """Return the answer to a request, or raise the configured error."""
+        self.calls.append(Call(SimpleNamespace(url=url)))
+        for route, handler in self._routes.items():
+            if (
+                route.match(url)
+                if isinstance(route, re.Pattern)
+                else url.split("?")[0] == route
+            ):
+                if isinstance(handler, Exception):
+                    raise handler
+                return handler(url)
+        raise AssertionError(f"no recorded answer for {url}")
+
+
+@pytest.fixture
+def meteoswiss_api(
+    aioclient_mock: AiohttpClientMocker,
+) -> Generator[MeteoSwissAPI]:
+    """Serve recorded answers for every remote service."""
+    api = MeteoSwissAPI()
+
+    def sync_answer(request: Any) -> Answer:
+        return api.answer(request.url)
+
+    async def async_answer(
+        method: str, url: URL, data: Any
+    ) -> AiohttpClientMockResponse:
+        try:
+            status, headers, body = api.answer(str(url))
+        except OSError as exc:
+            # requests' connection errors are OSErrors, like aiohttp's.
+            return AiohttpClientMockResponse(
+                method, url, exc=aiohttp.ClientConnectionError(str(exc))
+            )
+        return AiohttpClientMockResponse(
+            method, url, status=status, response=body, headers=headers
+        )
+
+    aioclient_mock.get(re.compile(".*"), side_effect=async_answer)
+    with responses.RequestsMock(assert_all_requests_are_fired=False) as rsps:
+        rsps.add_callback(responses.GET, re.compile(".*"), callback=sync_answer)
+        yield api
