@@ -133,7 +133,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
                     self.client.get_typed_data,
                 )
         except Exception as exc:
-            _LOGGER.exception("Failed getting data")
+            # The coordinator logs the first failure and the recovery.
             raise UpdateFailed(exc) from exc
 
         # _LOGGER.debug("Data obtained (%s):\n%s", type(data), pprint.pformat(data))

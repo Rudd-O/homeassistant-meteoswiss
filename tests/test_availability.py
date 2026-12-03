@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import timedelta
 
+import pytest
 import responses
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
@@ -53,3 +55,34 @@ async def test_entities_unavailable_while_service_is_down(
     await _next_update(hass, freezer)
     assert hass.states.get("weather.solothurn").state == "fog"
     assert hass.states.get("sensor.grenchen_temperature").state == "-0.2"
+
+
+async def test_outage_is_logged_once(
+    hass: HomeAssistant,
+    meteoswiss_api: responses.RequestsMock,
+    freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    freezer.move_to(RECORDED_AT)
+    await setup_entry(hass)
+    caplog.clear()
+    caplog.set_level(logging.INFO)
+
+    _break(meteoswiss_api)
+    for _ in range(3):
+        await _next_update(hass, freezer)
+    problems = [
+        r
+        for r in caplog.records
+        if r.levelno >= logging.WARNING and r.name.startswith("custom_components")
+    ]
+    assert len(problems) == 1, [r.getMessage() for r in problems]
+    assert problems[0].exc_info is None  # no traceback for a network error
+
+    _repair(meteoswiss_api)
+    await _next_update(hass, freezer)
+    assert any(
+        "recovered" in r.getMessage()
+        for r in caplog.records
+        if r.name.startswith("custom_components")
+    )
