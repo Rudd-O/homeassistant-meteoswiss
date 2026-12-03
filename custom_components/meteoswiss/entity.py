@@ -53,5 +53,17 @@ def station_device(
     )
 
 
+def current_devices(
+    entry_id: str, coordinator: MeteoSwissDataUpdateCoordinator
+) -> list[DeviceInfo]:
+    """Return the devices of the forecast and the configured stations."""
+    devices = [forecast_device(entry_id, coordinator)]
+    if coordinator.weather_station:
+        devices.append(station_device(entry_id, coordinator, StationType.WEATHER))
+    if coordinator.precipitation_station:
+        devices.append(station_device(entry_id, coordinator, StationType.PRECIPITATION))
+    return devices
+
+
 class MeteoSwissEntity(CoordinatorEntity[MeteoSwissDataUpdateCoordinator]):
     """An entity whose data comes from the MeteoSwiss coordinator."""

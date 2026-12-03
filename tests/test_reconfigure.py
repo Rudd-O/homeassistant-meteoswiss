@@ -202,3 +202,58 @@ async def test_entry_of_old_version_without_forecast_name(
     result = await _start(hass, entry.entry_id)
     assert _suggested(result)["forecast_name"] == "Grenchen"
     assert entry.source == config_entries.SOURCE_USER
+
+
+def _device_serials(hass: HomeAssistant, entry_id: str) -> set[str | None]:
+    registry = dr.async_get(hass)
+    return {
+        device.serial_number
+        for device in dr.async_entries_for_config_entry(registry, entry_id)
+    }
+
+
+@pytest.mark.usefixtures("meteoswiss_api")
+async def test_devices_of_old_stations_are_removed(hass: HomeAssistant) -> None:
+    entry = await setup_entry(hass)
+    assert _device_serials(hass, entry.entry_id) == {"4500", "GRE", "WHF"}
+    result = await _start(hass, entry.entry_id)
+    await hass.config_entries.flow.async_configure(result["flow_id"], ZURICH)
+    await hass.async_block_till_done()
+    assert _device_serials(hass, entry.entry_id) == {"8001", "SMA", "WAG"}
+    # The entities moved to the new devices and were kept.
+    registry = er.async_get(hass)
+    entities = er.async_entries_for_config_entry(registry, entry.entry_id)
+    assert len(entities) == 25
+    assert all(entity.device_id for entity in entities)
+
+
+@pytest.mark.usefixtures("meteoswiss_api")
+async def test_sensors_of_a_removed_station_are_removed(hass: HomeAssistant) -> None:
+    entry = await setup_entry(hass)
+    registry = er.async_get(hass)
+    assert registry.async_get("sensor.riedholz_temperature") is not None
+    result = await _start(hass, entry.entry_id)
+    await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            **_suggested(result),
+            "precipitation_station": "No real-time precipitation station",
+            "real_time_precipitation_name": "",
+        },
+    )
+    await hass.async_block_till_done()
+    assert _device_serials(hass, entry.entry_id) == {"4500", "GRE"}
+    assert registry.async_get("sensor.riedholz_temperature") is None
+    assert hass.states.get("sensor.riedholz_temperature") is None
+    assert registry.async_get("sensor.grenchen_temperature") is not None
+
+
+@pytest.mark.usefixtures("meteoswiss_api")
+async def test_reload_keeps_devices(hass: HomeAssistant) -> None:
+    entry = await setup_entry(hass)
+    devices = _device_serials(hass, entry.entry_id)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _device_serials(hass, entry.entry_id) == devices
+    registry = er.async_get(hass)
+    assert len(er.async_entries_for_config_entry(registry, entry.entry_id)) == 25

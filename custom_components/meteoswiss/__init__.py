@@ -10,6 +10,7 @@ from homeassistant.const import CONF_NAME, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.issue_registry import IssueSeverity
 from homeassistant.helpers.typing import ConfigType
@@ -32,6 +33,7 @@ from .coordinator import (
     MeteoSwissConfigEntry,
     MeteoSwissDataUpdateCoordinator,
 )
+from .entity import current_devices
 
 __all__ = [
     "MeteoSwissClientResult",
@@ -132,8 +134,32 @@ async def async_setup_entry(hass: HomeAssistant, entry: MeteoSwissConfigEntry) -
         entry,
         PLATFORMS,
     )
+    _remove_stale_devices(hass, entry, coordinator)
 
     return True
+
+
+def _remove_stale_devices(
+    hass: HomeAssistant,
+    entry: MeteoSwissConfigEntry,
+    coordinator: MeteoSwissDataUpdateCoordinator,
+) -> None:
+    """Remove the devices of stations the entry no longer uses.
+
+    Their entities are removed with them.
+    """
+    current = {
+        identifier
+        for device in current_devices(entry.entry_id, coordinator)
+        for identifier in device["identifiers"]
+    }
+    registry = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+        if not device.identifiers & current:
+            _LOGGER.debug("Removing the device %s of an old station", device.name)
+            registry.async_update_device(
+                device.id, remove_config_entry_id=entry.entry_id
+            )
 
 
 async def async_migrate_entry(
