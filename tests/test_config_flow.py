@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from typing import Any
+from unittest.mock import patch
 
 import aiohttp
 import pytest
@@ -327,3 +328,23 @@ async def test_station_list_in_unknown_format(
     english = json.loads((TRANSLATIONS / "en.json").read_text())
     assert "invalid_data" in english["config"]["abort"]
     assert "Cannot read the MeteoSwiss station list" in caplog.text
+
+
+async def test_unexpected_error(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Any other error aborts with a message instead of a crashed flow."""
+    result = await _start(hass, 47.2088, 7.5323)
+    with patch(
+        "custom_components.meteoswiss.downloads.SharedDownloads.stations",
+        side_effect=RuntimeError("boom"),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {"postcode": "4500", "forecast_name": "Solothurn", "update_interval": 5},
+        )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "unknown"
+    english = json.loads((TRANSLATIONS / "en.json").read_text())
+    assert "unknown" in english["config"]["abort"]
+    assert "Unexpected error while reading the station list" in caplog.text

@@ -404,6 +404,9 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         except MeteoSwissFormatError:
             _LOGGER.exception("Cannot read the MeteoSwiss station list")
             return self.async_abort(reason="invalid_data")
+        except Exception:
+            _LOGGER.exception("Unexpected error while reading the station list")
+            return self.async_abort(reason="unknown")
 
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -522,6 +525,9 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         except MeteoSwissFormatError:
             _LOGGER.exception("Cannot read the MeteoSwiss station list")
             return self.async_abort(reason="invalid_data")
+        except Exception:
+            _LOGGER.exception("Unexpected error while reading the station list")
+            return self.async_abort(reason="unknown")
 
         errors: dict[str, str] = {}
         if user_input is not None:

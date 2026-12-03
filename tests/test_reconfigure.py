@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from typing import Any
+from unittest.mock import patch
 
 import aiohttp
 import pytest
@@ -269,3 +270,14 @@ async def test_station_list_in_unknown_format(
     result = await entry.start_reconfigure_flow(hass)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "invalid_data"
+
+
+async def test_unexpected_error(hass: HomeAssistant) -> None:
+    entry = await setup_entry(hass)
+    with patch(
+        "custom_components.meteoswiss.downloads.SharedDownloads.stations",
+        side_effect=RuntimeError("boom"),
+    ):
+        result = await entry.start_reconfigure_flow(hass)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "unknown"
