@@ -67,6 +67,9 @@
     "exceptions": {
         "improperly_configured": {
             "message": "La voce di configurazione {entry_id} non ha un nome; rimuovila e configura di nuovo MeteoSvizzera"
+        },
+        "update_failed": {
+            "message": "Errore durante il recupero dei dati da MeteoSvizzera: {error}"
         }
     }
 }

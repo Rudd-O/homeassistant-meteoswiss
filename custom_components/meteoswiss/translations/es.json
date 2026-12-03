@@ -67,6 +67,9 @@
     "exceptions": {
         "improperly_configured": {
             "message": "La entrada de configuración {entry_id} no tiene nombre; elimínela y configure MeteoSuiza de nuevo"
+        },
+        "update_failed": {
+            "message": "Error al obtener los datos de MeteoSuiza: {error}"
         }
     }
 }

@@ -134,7 +134,11 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
                 )
         except Exception as exc:
             # The coordinator logs the first failure and the recovery.
-            raise UpdateFailed(exc) from exc
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="update_failed",
+                translation_placeholders={"error": str(exc) or repr(exc)},
+            ) from exc
 
         # _LOGGER.debug("Data obtained (%s):\n%s", type(data), pprint.pformat(data))
         for station, name in (

@@ -67,6 +67,9 @@
     "exceptions": {
         "improperly_configured": {
             "message": "The configuration entry {entry_id} has no name; remove it and set up MeteoSwiss again"
+        },
+        "update_failed": {
+            "message": "Error fetching data from MeteoSwiss: {error}"
         }
     }
 }

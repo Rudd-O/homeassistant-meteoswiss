@@ -67,6 +67,9 @@
     "exceptions": {
         "improperly_configured": {
             "message": "Konfigurasjonsoppføringen {entry_id} har ikke noe navn; fjern den og sett opp MeteoSveits på nytt"
+        },
+        "update_failed": {
+            "message": "Feil ved henting av data fra MeteoSveits: {error}"
         }
     }
 }

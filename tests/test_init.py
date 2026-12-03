@@ -101,3 +101,13 @@ async def test_entry_without_name_explains_the_error(hass: HomeAssistant) -> Non
     assert ir.async_get(hass).async_get_issue(
         DOMAIN, f"BROKEN_improperly_configured_{DOMAIN}"
     )
+
+
+async def test_update_error_is_translated(
+    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock
+) -> None:
+    meteoswiss_api.replace(responses.GET, FORECAST_RE, status=503)
+    entry = await setup_entry(hass)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.reason is not None
+    assert entry.reason.startswith("Error fetching data from MeteoSwiss: 503")
