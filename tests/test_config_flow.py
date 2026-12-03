@@ -113,14 +113,21 @@ async def test_invalid_postcode(hass: HomeAssistant) -> None:
     assert_errors_translated(result)
 
 
-async def test_update_interval_too_low(hass: HomeAssistant) -> None:
+@pytest.mark.parametrize("interval", [0, 4])
+async def test_update_interval_too_low(hass: HomeAssistant, interval: int) -> None:
+    """MeteoSwiss measures every ten minutes; five minutes is the minimum."""
     result = await _start(hass, 47.2088, 7.5323)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {"postcode": "4500", "forecast_name": "Solothurn", "update_interval": 0},
+        {"postcode": "4500", "forecast_name": "Solothurn", "update_interval": interval},
     )
     assert result["errors"] == {"update_interval": "update_interval_too_low"}
     assert_errors_translated(result)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {"postcode": "4500", "forecast_name": "Solothurn", "update_interval": 5},
+    )
+    assert result["step_id"] == "user_three"
 
 
 @pytest.mark.parametrize(

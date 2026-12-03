@@ -33,7 +33,7 @@
             "invalid_postcode": "Il numer da posta è nunvalaivel; questa integraziun funcziuna mo cun ils numers postals svizzers",
             "forecast_name_empty": "Problems na pon ins betg dir vids",
             "empty_name": "Il num da la display è vid",
-            "update_interval_too_low": "L'interval d'actualisaziun è memia bass; i sto esser almain 1 minuta"
+            "update_interval_too_low": "L'interval d'actualisaziun è memia curt; el sto esser almain 5 minutas"
         },
         "step": {
             "user": {
@@ -136,7 +136,7 @@
             }
         },
         "error": {
-            "update_interval_too_low": "L'interval d'actualisaziun è memia curt; el sto esser almain 1 minuta"
+            "update_interval_too_low": "L'interval d'actualisaziun è memia curt; el sto esser almain 5 minutas"
         }
     }
 }

@@ -23,6 +23,10 @@ CONF_LAT: Final = "latitude"
 CONF_LON: Final = "longitude"
 
 DEFAULT_UPDATE_INTERVAL: Final = 5
+# MeteoSwiss publishes measurements every ten minutes; polling more often
+# loads the free service without fresher data.  Entries with a shorter
+# interval from earlier versions keep it.
+MIN_UPDATE_INTERVAL: Final = 5
 
 
 def update_interval(entry: ConfigEntry) -> int:

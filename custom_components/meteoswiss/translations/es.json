@@ -33,7 +33,7 @@
             "invalid_postcode": "Código postal incorrecto; esta integración sólo funciona con códigos postales suizos",
             "forecast_name_empty": "El nombre para el pronóstico no puede estar vacío",
             "empty_name": "El nombre para mostrar es inválido",
-            "update_interval_too_low": "La frecuencia de actualización es muy baja; debe ser mínimo un minuto"
+            "update_interval_too_low": "El intervalo de actualización es demasiado bajo; debe ser de al menos 5 minutos"
         },
         "step": {
             "user": {
@@ -136,7 +136,7 @@
             }
         },
         "error": {
-            "update_interval_too_low": "El intervalo de actualización es demasiado bajo; debe ser de al menos 1 minuto"
+            "update_interval_too_low": "El intervalo de actualización es demasiado bajo; debe ser de al menos 5 minutos"
         }
     }
 }

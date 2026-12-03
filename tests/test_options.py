@@ -39,11 +39,12 @@ async def test_default_is_the_interval_of_the_entry(
     assert field.default() == 7
 
 
+@pytest.mark.parametrize("interval", [0, 4])
 async def test_interval_too_low(
-    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI, interval: int
 ) -> None:
     entry = await setup_entry(hass)
-    result = await _set_interval(hass, entry.entry_id, 0)
+    result = await _set_interval(hass, entry.entry_id, interval)
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"update_interval": "update_interval_too_low"}
     english = json.loads((TRANSLATIONS / "en.json").read_text())
@@ -83,3 +84,10 @@ async def test_entries_without_interval_use_the_default(hass: HomeAssistant) -> 
     data = {k: v for k, v in SOLOTHURN_ENTRY_DATA.items() if k != "update_interval"}
     entry = await setup_entry(hass, data)
     assert entry.runtime_data.update_interval == timedelta(minutes=5)
+
+
+@pytest.mark.usefixtures("meteoswiss_api")
+async def test_shorter_interval_of_older_entries_is_kept(hass: HomeAssistant) -> None:
+    """Entries created with one minute, allowed before, keep working with it."""
+    entry = await setup_entry(hass, {**SOLOTHURN_ENTRY_DATA, "update_interval": 1})
+    assert entry.runtime_data.update_interval == timedelta(minutes=1)

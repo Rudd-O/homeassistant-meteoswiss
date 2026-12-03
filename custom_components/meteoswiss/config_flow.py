@@ -27,6 +27,7 @@ from .const import (
     CONF_UPDATE_INTERVAL,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
+    MIN_UPDATE_INTERVAL,
     STATION_URL,
     USER_AGENT,
     entry_unique_id,
@@ -228,7 +229,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             if not str(user_input[CONF_FORECAST_NAME]).strip():
                 errors[CONF_FORECAST_NAME] = "forecast_name_empty"
             # check if the station name is 3 character
-            if user_input[CONF_UPDATE_INTERVAL] < 1:
+            if user_input[CONF_UPDATE_INTERVAL] < MIN_UPDATE_INTERVAL:
                 errors[CONF_UPDATE_INTERVAL] = "update_interval_too_low"
 
             schema = data_schema(
@@ -645,7 +646,7 @@ class MeteoSwissOptionsFlow(config_entries.OptionsFlow):
     ) -> config_entries.ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            if user_input[CONF_UPDATE_INTERVAL] < 1:
+            if user_input[CONF_UPDATE_INTERVAL] < MIN_UPDATE_INTERVAL:
                 errors[CONF_UPDATE_INTERVAL] = "update_interval_too_low"
             else:
                 return self.async_create_entry(data=user_input)

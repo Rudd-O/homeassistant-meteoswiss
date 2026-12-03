@@ -33,7 +33,7 @@
             "invalid_postcode": "Postnummeret er ugyldig. Denne integrasjonen fungerer bare med Sveits' postnummer",
             "forecast_name_empty": "Været navn kan ikke være tomt",
             "empty_name": "Visningsnavnet er tomt",
-            "update_interval_too_low": "Oppdateringsintervall er for lavt.  Må være minimum 1 minut"
+            "update_interval_too_low": "Oppdateringsintervallet er for lavt; det må være minst 5 minutter"
         },
         "step": {
             "user": {
@@ -136,7 +136,7 @@
             }
         },
         "error": {
-            "update_interval_too_low": "Oppdateringsintervallet er for lavt; det må være minst 1 minutt"
+            "update_interval_too_low": "Oppdateringsintervallet er for lavt; det må være minst 5 minutter"
         }
     }
 }

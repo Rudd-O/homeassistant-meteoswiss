@@ -33,7 +33,7 @@
             "invalid_postcode": "Postal code is invalid; this integration only works with Swiss postal codes",
             "forecast_name_empty": "Forecast name cannot be empty",
             "empty_name": "The display name is empty",
-            "update_interval_too_low": "The update interval is too low; must be at least 1 minute"
+            "update_interval_too_low": "The update interval is too low; must be at least 5 minutes"
         },
         "step": {
             "user": {
@@ -136,7 +136,7 @@
             }
         },
         "error": {
-            "update_interval_too_low": "The update interval is too low; must be at least 1 minute"
+            "update_interval_too_low": "The update interval is too low; must be at least 5 minutes"
         }
     }
 }

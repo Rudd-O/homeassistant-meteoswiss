@@ -153,8 +153,9 @@ e.g. `sensor.grenchen_temperature`; the names shown are translated.
 The integration polls MeteoSwiss every five minutes, or at the
 interval you configure.  The stations measure every ten minutes and
 MeteoSwiss publishes the measurements some minutes later; the forecast
-is updated by MeteoSwiss several times a day.  An interval below five
-minutes adds load without fresher data.
+is updated by MeteoSwiss several times a day.  The interval is at least
+five minutes: polling more often loads the free service without fresher
+data.  Entries set up with a shorter interval by earlier versions keep it.
 
 When MeteoSwiss cannot be reached, all entities of the entry become
 unavailable, and one message is logged until the service is back.

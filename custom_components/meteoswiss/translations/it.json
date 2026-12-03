@@ -33,7 +33,7 @@
             "invalid_postcode": "Il codice postale è invalido; questa integrazione funziona solo con i codici postali svizzeri",
             "forecast_name_empty": "Il nome del preavviso non può essere vuoto",
             "empty_name": "Il nome da visualizzare è vuoto",
-            "update_interval_too_low": "L'intervallo di aggiornamento è troppo basso; deve essere almeno 1 minuto"
+            "update_interval_too_low": "L'intervallo di aggiornamento è troppo breve; deve essere di almeno 5 minuti"
         },
         "step": {
             "user": {
@@ -136,7 +136,7 @@
             }
         },
         "error": {
-            "update_interval_too_low": "L'intervallo di aggiornamento è troppo breve; deve essere di almeno 1 minuto"
+            "update_interval_too_low": "L'intervallo di aggiornamento è troppo breve; deve essere di almeno 5 minuti"
         }
     }
 }

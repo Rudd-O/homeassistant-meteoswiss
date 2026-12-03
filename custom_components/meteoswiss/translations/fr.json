@@ -33,7 +33,7 @@
             "invalid_postcode": "Le code postal est invalide. Cette intégration ne fonctionne que avec les codes postaux suisses",
             "forecast_name_empty": "Le nom de prévision ne peut pas être vide",
             "empty_name": "Le nom à afficher est vide",
-            "update_interval_too_low": "L'intervalle d'actualisation est trop bas.  Doit être minimum 1 minute"
+            "update_interval_too_low": "L'intervalle de mise à jour est trop court ; il doit être d'au moins 5 minutes"
         },
         "step": {
             "user": {
@@ -136,7 +136,7 @@
             }
         },
         "error": {
-            "update_interval_too_low": "L'intervalle de mise à jour est trop court ; il doit être d'au moins 1 minute"
+            "update_interval_too_low": "L'intervalle de mise à jour est trop court ; il doit être d'au moins 5 minutes"
         }
     }
 }

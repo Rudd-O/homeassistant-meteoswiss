@@ -33,7 +33,7 @@
             "invalid_postcode": "Postleitzahl ist ungültig; diese Integration funktioniert nur mit Schweizer Postleitzahlen",
             "forecast_name_empty": "Der Prognose-Name darf nicht leer sein",
             "empty_name": "Der Anzeigename ist leer",
-            "update_interval_too_low": "Das Aktualisierungsintervall ist zu niedrig; es muss mindestens 1 Minute betragen"
+            "update_interval_too_low": "Das Aktualisierungsintervall ist zu kurz; es muss mindestens 5 Minuten betragen"
         },
         "step": {
             "user": {
@@ -136,7 +136,7 @@
             }
         },
         "error": {
-            "update_interval_too_low": "Das Aktualisierungsintervall ist zu kurz; es muss mindestens 1 Minute betragen"
+            "update_interval_too_low": "Das Aktualisierungsintervall ist zu kurz; es muss mindestens 5 Minuten betragen"
         }
     }
 }
