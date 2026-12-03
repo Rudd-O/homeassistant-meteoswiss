@@ -4,6 +4,3 @@ target-version = "py313"
 [lint]
 select = ["F", "E", "W", "I"]
 
-[lint.per-file-ignores]
-# The legend of the MeteoSwiss data format is quoted verbatim.
-"custom_components/meteoswiss/const.py" = ["E501", "W291"]
