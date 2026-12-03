@@ -127,6 +127,17 @@ async def test_condition_codes(
     assert hass.states.get("weather.solothurn").state == condition
 
 
+async def test_hourly_forecast_before_first_hour(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """When all forecast hours are ahead, the whole forecast is returned."""
+    freezer.move_to("2026-12-02T20:00:00+00:00")  # data starts 23:00 UTC
+    await setup_entry(hass)
+    hourly = await _forecast(hass, "weather.solothurn", "hourly")
+    assert hourly[0]["datetime"] == "2026-12-02T23:00:00Z"
+    assert len(hourly) > 24
+
+
 async def test_hourly_forecast_after_last_hour(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:

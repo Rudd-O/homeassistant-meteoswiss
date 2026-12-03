@@ -270,7 +270,8 @@ class MeteoSwissWeather(
         except ValueError:  # every hour of the forecast is in the past
             return fcdata_out
         try:
-            for forecast in forecast_data[idx - 1 :]:
+            # Start with the hour in progress, if the data covers it.
+            for forecast in forecast_data[max(idx - 1, 0) :]:
                 data_out: Forecast = {
                     ATTR_FORECAST_TIME: forecast["time"]
                     .isoformat("T")
