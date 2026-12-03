@@ -44,6 +44,9 @@ from .coordinator import (
 
 _LOGGER = logging.getLogger(__name__)
 
+# All entities are updated by the coordinator; no limit is needed.
+PARALLEL_UPDATES = 0
+
 INVALID_FORECAST_VALUE = 32767
 
 

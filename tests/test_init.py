@@ -81,3 +81,10 @@ async def test_coordinator_knows_its_entry(
     assert coordinator.config_entry is entry
     # Home Assistant reports coordinators that rely on the context variable.
     assert not any("ContextVar" in str(c.args) for c in report.call_args_list)
+
+
+def test_parallel_updates_declared() -> None:
+    from custom_components.meteoswiss import sensor, weather
+
+    assert sensor.PARALLEL_UPDATES == 0
+    assert weather.PARALLEL_UPDATES == 0

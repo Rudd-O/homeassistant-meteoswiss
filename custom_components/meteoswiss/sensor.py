@@ -28,6 +28,9 @@ from .coordinator import MeteoSwissConfigEntry, MeteoSwissDataUpdateCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
+# All entities are updated by the coordinator; no limit is needed.
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
