@@ -256,7 +256,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
                     last_error: float = time.time() - cast(
                         float, self.first_error[name]
                     )
-                    if not self.error_raised and last_error > m:
+                    if not self.error_raised[name] and last_error > m:
                         ir.async_create_issue(
                             self.hass,
                             DOMAIN,
@@ -293,7 +293,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
             last_error: float = time.time() - cast(
                 float, self.first_error[CONF_POSTCODE]
             )
-            if not self.error_raised and last_error > m:
+            if not self.error_raised[CONF_POSTCODE] and last_error > m:
                 ir.async_create_issue(
                     self.hass,
                     DOMAIN,
