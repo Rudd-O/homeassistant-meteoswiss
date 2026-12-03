@@ -241,7 +241,12 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
             client.get_all_stations,
             station_type,
         )
-        all_stations = {NO_STATION: ""}
+        none_label = (
+            NO_PRECIPITATION_STATION
+            if station_type == StationType.PRECIPITATION
+            else NO_STATION
+        )
+        all_stations = {none_label: ""}
         all_stations.update(
             {
                 "%s (%s)"

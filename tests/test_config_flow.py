@@ -212,11 +212,15 @@ async def test_no_station_available(
     result = await _to_station_step(hass)
     assert result["type"] is FlowResultType.FORM
     assert _default(result, "station") == "No real-time weather station"
+    assert (
+        _default(result, "precipitation_station")
+        == "No real-time precipitation station"
+    )
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
         {
             "station": "No real-time weather station",
-            "precipitation_station": "No real-time weather station",
+            "precipitation_station": "No real-time precipitation station",
         },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -225,3 +229,14 @@ async def test_no_station_available(
         "forecast_name": "Solothurn",
         "update_interval": 5,
     }
+
+
+async def test_station_lists_offer_matching_none_option(hass: HomeAssistant) -> None:
+    result = await _to_station_step(hass)
+    schema = {str(field): field for field in result["data_schema"].schema}
+    weather = result["data_schema"].schema[schema["station"]].container
+    rain = result["data_schema"].schema[schema["precipitation_station"]].container
+    assert weather[0] == "No real-time weather station"
+    assert rain[0] == "No real-time precipitation station"
+    assert "Grenchen (GRE)" in weather and "Grenchen (GRE)" not in rain
+    assert "Stetten (AGSTE)" in rain and "Stetten (AGSTE)" not in weather
