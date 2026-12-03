@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -121,3 +123,20 @@ async def test_data_downloaded_with_the_session_of_home_assistant(
     await entry.runtime_data.async_refresh()
     assert len(meteoswiss_api.calls) == 6
     assert {call.library for call in meteoswiss_api.calls} == {"aiohttp"}
+
+
+def test_manifest_names_the_library_logger() -> None:
+    """Home Assistant sets the level of these loggers with the integration's."""
+    import hamsclientfork.aio
+    import hamsclientfork.client
+
+    manifest = json.loads(
+        (
+            Path(__file__).parent.parent / "custom_components/meteoswiss/manifest.json"
+        ).read_text()
+    )
+    for module in (hamsclientfork.client, hamsclientfork.aio):
+        assert any(
+            module.__name__ == logger or module.__name__.startswith(logger + ".")
+            for logger in manifest["loggers"]
+        )

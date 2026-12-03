@@ -9,6 +9,9 @@
     "documentation": "https://github.com/Rudd-O/homeassistant-meteoswiss",
     "iot_class": "cloud_polling",
     "issue_tracker": "https://github.com/Rudd-O/homeassistant-meteoswiss/issues",
+    "loggers": [
+        "hamsclientfork"
+    ],
     "quality_scale": "silver",
     "requirements": [
         "hamsclientfork>=0.3.0",

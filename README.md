@@ -267,8 +267,7 @@ logger:
   default: warning
   logs:
     # maybe more stuff here[...]
-    hamsclient.client: debug
-    hamsclientfork.client: debug
+    hamsclientfork: debug
     custom_components.meteoswiss: debug
 ```
 
