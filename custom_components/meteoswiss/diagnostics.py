@@ -52,7 +52,7 @@ async def async_get_config_entry_diagnostics(
             if coordinator.last_exception
             else None,
             "update_interval": str(coordinator.update_interval),
-            # Time (Unix) since a station or the forecast has had no data.
+            # Since when a station or the forecast has had no data.
             "no_data_since": dict(coordinator.first_error),
             "issue_raised": dict(coordinator.error_raised),
         },

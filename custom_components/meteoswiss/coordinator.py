@@ -3,7 +3,6 @@
 import asyncio
 import datetime
 import logging
-import time
 from collections.abc import Awaitable
 from typing import TypeVar, cast
 
@@ -38,7 +37,7 @@ from .downloads import async_get_downloads
 
 _LOGGER = logging.getLogger(__package__)
 _T = TypeVar("_T")
-MAX_CONTINUOUS_ERROR_TIME = 60 * 60
+MAX_CONTINUOUS_ERROR_TIME = datetime.timedelta(hours=1)
 # The library gives each request REQUEST_TIMEOUT seconds; the forecast may
 # take two requests in a row (the second bypasses a stale cache).  Leave
 # them the time, plus some for reading the answers.
@@ -84,7 +83,7 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
         self.max_age = max_age
         self._failing = {"forecast": False, "measurements": False}
         self._forecast_downloaded_at = dt_util.utcnow()
-        self.first_error: dict[str, float | None] = {
+        self.first_error: dict[str, datetime.datetime | None] = {
             CONF_REAL_TIME_NAME: None,
             CONF_REAL_TIME_PRECIPITATION_NAME: None,
             CONF_POSTCODE: None,
@@ -201,11 +200,11 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
                         name,
                     )
                     if self.first_error[name] is None:
-                        self.first_error[name] = time.time()
+                        self.first_error[name] = dt_util.utcnow()
 
                     m = MAX_CONTINUOUS_ERROR_TIME
-                    last_error: float = time.time() - cast(
-                        float, self.first_error[name]
+                    last_error = dt_util.utcnow() - cast(
+                        datetime.datetime, self.first_error[name]
                     )
                     if not self.error_raised[name] and last_error > m:
                         ir.async_create_issue(
@@ -240,10 +239,12 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
                 self.postcode,
             )
             if self.first_error[CONF_POSTCODE] is None:
-                self.first_error[CONF_POSTCODE] = time.time()
+                self.first_error[CONF_POSTCODE] = dt_util.utcnow()
 
             m = MAX_CONTINUOUS_ERROR_TIME
-            no_forecast_for = time.time() - cast(float, self.first_error[CONF_POSTCODE])
+            no_forecast_for = dt_util.utcnow() - cast(
+                datetime.datetime, self.first_error[CONF_POSTCODE]
+            )
             if not self.error_raised[CONF_POSTCODE] and no_forecast_for > m:
                 ir.async_create_issue(
                     self.hass,
