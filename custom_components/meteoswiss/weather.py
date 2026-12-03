@@ -23,12 +23,10 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from .const import (
     CODE_TO_CONDITION_MAP,
-    CONF_FORECAST_NAME,
     CONF_POSTCODE,
     CONF_PRECIPITATION_STATION,
     CONF_REAL_TIME_NAME,
@@ -41,6 +39,7 @@ from .coordinator import (
     MeteoSwissConfigEntry,
     MeteoSwissDataUpdateCoordinator,
 )
+from .entity import MeteoSwissEntity, forecast_device
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -97,11 +96,12 @@ def condition_name_to_first_value(
     return None
 
 
-class MeteoSwissWeather(
-    CoordinatorEntity[MeteoSwissDataUpdateCoordinator],
-    WeatherEntity,
-):
+class MeteoSwissWeather(MeteoSwissEntity, WeatherEntity):
+    """The forecast and current weather for a postal code."""
+
     _attr_has_entity_name = True
+    # The entity is the main feature of its device and takes the device name.
+    _attr_name = None
     _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_native_pressure_unit = UnitOfPressure.HPA
     _attr_native_wind_speed_unit = UnitOfSpeed.KILOMETERS_PER_HOUR
@@ -115,6 +115,7 @@ class MeteoSwissWeather(
         coordinator: MeteoSwissDataUpdateCoordinator,
     ):
         super().__init__(coordinator)
+        self._attr_device_info = forecast_device(integration_id, coordinator)
         self._invalid_legacy_icon_logged = False
         self._attr_unique_id = "weather.%s" % integration_id
         self._attr_postcode = coordinator.data[CONF_POSTCODE]
@@ -145,7 +146,6 @@ class MeteoSwissWeather(
             a += "  No real-time stations used by this weather entry."
         self._attr_attribution = a
 
-        self._attr_name = coordinator.data[CONF_FORECAST_NAME]
         self.__set_data(coordinator.data)
 
     def __set_data(self, data: MeteoSwissClientResult) -> None:

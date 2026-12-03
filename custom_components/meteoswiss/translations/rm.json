@@ -71,5 +71,45 @@
         "update_failed": {
             "message": "Errur cun retschaiver las datas da MeteoSvizra: {error}"
         }
+    },
+    "entity": {
+        "sensor": {
+            "temperature": {
+                "name": "temperatura"
+            },
+            "rain_10min": {
+                "name": "precipitaziun 10 minutas"
+            },
+            "sunshine_10min": {
+                "name": "sulegl 10 minutas"
+            },
+            "irradiance": {
+                "name": "radiaziun globala"
+            },
+            "humidity": {
+                "name": "umiditad"
+            },
+            "dew_point": {
+                "name": "punct da rusada"
+            },
+            "wind_direction": {
+                "name": "direcziun dal vent"
+            },
+            "wind_speed": {
+                "name": "sveltezza dal vent"
+            },
+            "wind_gust": {
+                "name": "sveltezza maximala dal vent"
+            },
+            "pressure": {
+                "name": "pressiun"
+            },
+            "pressure_qff": {
+                "name": "pressiun QFF"
+            },
+            "pressure_qnh": {
+                "name": "pressiun QNH"
+            }
+        }
     }
 }

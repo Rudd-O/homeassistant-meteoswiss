@@ -163,6 +163,7 @@ SENSOR_TYPE_UNIT = "unit"
 SENSOR_TYPE_ICON = "icon"
 SENSOR_TYPE_CLASS = "device_class"
 SENSOR_DATA_ID = "msDataId"
+SENSOR_TYPE_TRANSLATION_KEY = "translation_key"
 
 """
 From https://data.geo.admin.ch/ch.meteoschweiz.messwerte-aktuell/info/VQHA80_de.txt :
@@ -202,6 +203,7 @@ tdetows0     °C             Taupunkt Turm
 
 
 class SensorTypedef(TypedDict):
+    translation_key: str
     name: str
     unit: StrEnum | str
     icon: str
@@ -210,6 +212,7 @@ class SensorTypedef(TypedDict):
 
 
 _temp_sensor: SensorTypedef = {
+    SENSOR_TYPE_TRANSLATION_KEY: "temperature",
     SENSOR_TYPE_NAME: "temperature",
     SENSOR_TYPE_UNIT: UnitOfTemperature.CELSIUS,
     SENSOR_TYPE_ICON: "mdi:thermometer",
@@ -217,6 +220,7 @@ _temp_sensor: SensorTypedef = {
     SENSOR_DATA_ID: "tre200s0",
 }
 _rain_sensor: SensorTypedef = {
+    SENSOR_TYPE_TRANSLATION_KEY: "rain_10min",
     SENSOR_TYPE_NAME: "10 minute rain",
     SENSOR_TYPE_UNIT: "mm",
     SENSOR_TYPE_ICON: "mdi:water",
@@ -224,6 +228,7 @@ _rain_sensor: SensorTypedef = {
     SENSOR_DATA_ID: "rre150z0",
 }
 _sun_sensor: SensorTypedef = {
+    SENSOR_TYPE_TRANSLATION_KEY: "sunshine_10min",
     SENSOR_TYPE_NAME: "10 minute sun",
     SENSOR_TYPE_UNIT: UnitOfTime.MINUTES,
     SENSOR_TYPE_ICON: "mdi:weather-sunny",
@@ -231,6 +236,7 @@ _sun_sensor: SensorTypedef = {
     SENSOR_DATA_ID: "sre000z0",
 }
 _radiance_sensor: SensorTypedef = {
+    SENSOR_TYPE_TRANSLATION_KEY: "irradiance",
     SENSOR_TYPE_NAME: "sun irradiation",
     SENSOR_TYPE_UNIT: UnitOfIrradiance.WATTS_PER_SQUARE_METER,
     SENSOR_TYPE_ICON: "mdi:weather-sunny",
@@ -238,6 +244,7 @@ _radiance_sensor: SensorTypedef = {
     SENSOR_DATA_ID: "gre000z0",
 }
 _humidity_sensor: SensorTypedef = {
+    SENSOR_TYPE_TRANSLATION_KEY: "humidity",
     SENSOR_TYPE_NAME: "humidity",
     SENSOR_TYPE_UNIT: UnitOfRatio.PERCENTAGE,
     SENSOR_TYPE_ICON: "mdi:water-percent",
@@ -245,6 +252,7 @@ _humidity_sensor: SensorTypedef = {
     SENSOR_DATA_ID: "ure200s0",
 }
 _dew_point_sensor: SensorTypedef = {
+    SENSOR_TYPE_TRANSLATION_KEY: "dew_point",
     SENSOR_TYPE_NAME: "dew point",
     SENSOR_TYPE_UNIT: UnitOfTemperature.CELSIUS,
     SENSOR_TYPE_ICON: "mdi:weather-fog",
@@ -252,6 +260,7 @@ _dew_point_sensor: SensorTypedef = {
     SENSOR_DATA_ID: "tde200s0",
 }
 _wind_direction_sensor: SensorTypedef = {
+    SENSOR_TYPE_TRANSLATION_KEY: "wind_direction",
     SENSOR_TYPE_NAME: "wind direction",
     SENSOR_TYPE_UNIT: DEGREE,
     SENSOR_TYPE_ICON: "mdi:compass-rose",
@@ -259,6 +268,7 @@ _wind_direction_sensor: SensorTypedef = {
     SENSOR_DATA_ID: "dkl010z0",
 }
 _wind_speed_sensor: SensorTypedef = {
+    SENSOR_TYPE_TRANSLATION_KEY: "wind_speed",
     SENSOR_TYPE_NAME: "wind speed",
     SENSOR_TYPE_UNIT: UnitOfSpeed.KILOMETERS_PER_HOUR,
     SENSOR_TYPE_ICON: "mdi:weather-windy",
@@ -266,6 +276,7 @@ _wind_speed_sensor: SensorTypedef = {
     SENSOR_DATA_ID: "fu3010z0",
 }
 _wind_speed_max_sensor: SensorTypedef = {
+    SENSOR_TYPE_TRANSLATION_KEY: "wind_gust",
     SENSOR_TYPE_NAME: "wind speed max",
     SENSOR_TYPE_UNIT: UnitOfSpeed.KILOMETERS_PER_HOUR,
     SENSOR_TYPE_ICON: "mdi:weather-windy",
@@ -273,6 +284,7 @@ _wind_speed_max_sensor: SensorTypedef = {
     SENSOR_DATA_ID: "fu3010z1",
 }
 _pressure_sensor: SensorTypedef = {
+    SENSOR_TYPE_TRANSLATION_KEY: "pressure",
     SENSOR_TYPE_NAME: "pressure",
     SENSOR_TYPE_UNIT: UnitOfPressure.HPA,
     SENSOR_TYPE_ICON: "mdi:gauge",
@@ -280,6 +292,7 @@ _pressure_sensor: SensorTypedef = {
     SENSOR_DATA_ID: "prestas0",
 }
 _pressure_qff_sensor: SensorTypedef = {
+    SENSOR_TYPE_TRANSLATION_KEY: "pressure_qff",
     SENSOR_TYPE_NAME: "pressure QFF",
     SENSOR_TYPE_UNIT: UnitOfPressure.HPA,
     SENSOR_TYPE_ICON: "mdi:gauge",
@@ -287,6 +300,7 @@ _pressure_qff_sensor: SensorTypedef = {
     SENSOR_DATA_ID: "pp0qffs0",
 }
 _pressure_qnh_sensor: SensorTypedef = {
+    SENSOR_TYPE_TRANSLATION_KEY: "pressure_qnh",
     SENSOR_TYPE_NAME: "pressure QNH",
     SENSOR_TYPE_UNIT: UnitOfPressure.HPA,
     SENSOR_TYPE_ICON: "mdi:gauge",

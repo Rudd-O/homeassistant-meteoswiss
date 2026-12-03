@@ -71,5 +71,45 @@
         "update_failed": {
             "message": "Errore durante il recupero dei dati da MeteoSvizzera: {error}"
         }
+    },
+    "entity": {
+        "sensor": {
+            "temperature": {
+                "name": "temperatura"
+            },
+            "rain_10min": {
+                "name": "pioggia in 10 minuti"
+            },
+            "sunshine_10min": {
+                "name": "soleggiamento in 10 minuti"
+            },
+            "irradiance": {
+                "name": "radiazione globale"
+            },
+            "humidity": {
+                "name": "umidità"
+            },
+            "dew_point": {
+                "name": "punto di rugiada"
+            },
+            "wind_direction": {
+                "name": "direzione del vento"
+            },
+            "wind_speed": {
+                "name": "velocità del vento"
+            },
+            "wind_gust": {
+                "name": "raffica massima"
+            },
+            "pressure": {
+                "name": "pressione"
+            },
+            "pressure_qff": {
+                "name": "pressione QFF"
+            },
+            "pressure_qnh": {
+                "name": "pressione QNH"
+            }
+        }
     }
 }

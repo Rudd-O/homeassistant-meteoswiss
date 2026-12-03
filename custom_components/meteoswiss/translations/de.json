@@ -71,5 +71,45 @@
         "update_failed": {
             "message": "Fehler beim Abrufen der Daten von MeteoSchweiz: {error}"
         }
+    },
+    "entity": {
+        "sensor": {
+            "temperature": {
+                "name": "Temperatur"
+            },
+            "rain_10min": {
+                "name": "Niederschlag 10 Minuten"
+            },
+            "sunshine_10min": {
+                "name": "Sonnenschein 10 Minuten"
+            },
+            "irradiance": {
+                "name": "Globalstrahlung"
+            },
+            "humidity": {
+                "name": "Luftfeuchtigkeit"
+            },
+            "dew_point": {
+                "name": "Taupunkt"
+            },
+            "wind_direction": {
+                "name": "Windrichtung"
+            },
+            "wind_speed": {
+                "name": "Windgeschwindigkeit"
+            },
+            "wind_gust": {
+                "name": "Böenspitze"
+            },
+            "pressure": {
+                "name": "Luftdruck"
+            },
+            "pressure_qff": {
+                "name": "Luftdruck QFF"
+            },
+            "pressure_qnh": {
+                "name": "Luftdruck QNH"
+            }
+        }
     }
 }

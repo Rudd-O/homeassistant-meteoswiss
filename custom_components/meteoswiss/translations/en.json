@@ -71,5 +71,45 @@
         "update_failed": {
             "message": "Error fetching data from MeteoSwiss: {error}"
         }
+    },
+    "entity": {
+        "sensor": {
+            "temperature": {
+                "name": "temperature"
+            },
+            "rain_10min": {
+                "name": "10 minute rain"
+            },
+            "sunshine_10min": {
+                "name": "10 minute sun"
+            },
+            "irradiance": {
+                "name": "sun irradiation"
+            },
+            "humidity": {
+                "name": "humidity"
+            },
+            "dew_point": {
+                "name": "dew point"
+            },
+            "wind_direction": {
+                "name": "wind direction"
+            },
+            "wind_speed": {
+                "name": "wind speed"
+            },
+            "wind_gust": {
+                "name": "wind speed max"
+            },
+            "pressure": {
+                "name": "pressure"
+            },
+            "pressure_qff": {
+                "name": "pressure QFF"
+            },
+            "pressure_qnh": {
+                "name": "pressure QNH"
+            }
+        }
     }
 }

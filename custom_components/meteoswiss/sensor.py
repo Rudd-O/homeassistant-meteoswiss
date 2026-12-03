@@ -9,22 +9,21 @@ from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import StateType
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
     CONF_POSTCODE,
     CONF_PRECIPITATION_STATION,
-    CONF_REAL_TIME_NAME,
-    CONF_REAL_TIME_PRECIPITATION_NAME,
     CONF_STATION,
     SENSOR_DATA_ID,
     SENSOR_TYPE_CLASS,
     SENSOR_TYPE_ICON,
     SENSOR_TYPE_NAME,
+    SENSOR_TYPE_TRANSLATION_KEY,
     SENSOR_TYPE_UNIT,
     SENSOR_TYPES,
 )
 from .coordinator import MeteoSwissConfigEntry, MeteoSwissDataUpdateCoordinator
+from .entity import MeteoSwissEntity, station_device
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -67,11 +66,11 @@ async def async_setup_entry(
         )
 
 
-class MeteoSwissSensor(
-    CoordinatorEntity[MeteoSwissDataUpdateCoordinator],
-    SensorEntity,
-):
+class MeteoSwissSensor(MeteoSwissEntity, SensorEntity):
     """Represents a sensor from MeteoSwiss."""
+
+    # Named "<station device> <measurement>", e.g. "Grenchen temperature".
+    _attr_has_entity_name = True
 
     def __init__(
         self,
@@ -82,6 +81,9 @@ class MeteoSwissSensor(
     ):
         super().__init__(coordinator)
         self._station_type = station_type
+        self._attr_device_info = station_device(
+            integration_id, coordinator, station_type
+        )
         self._attr_unique_id = "sensor.%s-%s%s" % (
             integration_id,
             sensor_type,
@@ -89,6 +91,9 @@ class MeteoSwissSensor(
         )
         self._state = None
         self._type = sensor_type
+        self._attr_translation_key = SENSOR_TYPES[sensor_type][
+            SENSOR_TYPE_TRANSLATION_KEY
+        ]
         self._attr_native_unit_of_measurement = SENSOR_TYPES[self._type][
             SENSOR_TYPE_UNIT
         ]
@@ -104,15 +109,12 @@ class MeteoSwissSensor(
         self._attr_postcode = coordinator.data[CONF_POSTCODE]
 
     @property
-    def name(self) -> str:
-        """Return the name of the sensor."""
-        x = SENSOR_TYPES[self._type][SENSOR_TYPE_NAME]
-        name_key = (
-            CONF_REAL_TIME_NAME
-            if self._station_type == StationType.WEATHER
-            else CONF_REAL_TIME_PRECIPITATION_NAME
-        )
-        return f"{self._data[name_key]} {x}"
+    def suggested_object_id(self) -> str | None:
+        """Keep entity IDs in English, as in earlier versions, in any language.
+
+        Home Assistant prefixes the device (station) name.
+        """
+        return SENSOR_TYPES[self._type][SENSOR_TYPE_NAME]
 
     @property
     def native_value(self) -> StateType | date | datetime | Decimal:
