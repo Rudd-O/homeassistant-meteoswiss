@@ -1,0 +1,50 @@
+"""Tests for setting up and unloading the integration."""
+
+from __future__ import annotations
+
+import pytest
+import responses
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import HomeAssistant
+
+from .conftest import FORECAST_RE, RECORDED_AT
+from .helpers import setup_entry
+
+pytestmark = pytest.mark.usefixtures("meteoswiss_api")
+
+
+async def test_setup_and_unload(hass: HomeAssistant, freezer: object) -> None:
+    freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
+    entry = await setup_entry(hass)
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("weather.solothurn") is not None
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.NOT_LOADED
+    assert hass.states.get("weather.solothurn").state == "unavailable"
+
+
+async def test_setup_retries_when_service_is_down(
+    hass: HomeAssistant, meteoswiss_api: responses.RequestsMock
+) -> None:
+    meteoswiss_api.replace(responses.GET, FORECAST_RE, status=503)
+    entry = await setup_entry(hass)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_forecast_only_entry(hass: HomeAssistant, freezer: object) -> None:
+    """An entry without real-time stations only creates the weather entity."""
+    freezer.move_to(RECORDED_AT)  # type: ignore[attr-defined]
+    entry = await setup_entry(
+        hass,
+        {"postcode": 2540, "forecast_name": "Grenchen", "update_interval": 5},
+        title="Grenchen",
+    )
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.async_entity_ids("sensor") == []
+    state = hass.states.get("weather.grenchen")
+    assert state is not None
+    assert state.state == "fog"
+    # No station, so no current measurements.
+    assert "temperature" not in state.attributes
