@@ -54,7 +54,7 @@
             },
             "user_three": {
                 "data": {
-                    "Staziun": "Staziun meteorologia per propi",
+                    "station": "Staziun meteorologia per propi",
                     "real_time_name": "Nums d'unitad per propi",
                     "precipitation_station": "Staziun da precipitaziuns per propi",
                     "real_time_precipitation_name": "Drecipitaziuns en temp real"
