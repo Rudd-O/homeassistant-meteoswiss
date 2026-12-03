@@ -345,9 +345,8 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):  # type:i
                 ].strip()
                 if len(real_time_precipitation_name) < 1:
                     errors[CONF_REAL_TIME_PRECIPITATION_NAME] = "empty_name"
-                # check if the station name is 3 character
-                if not re.match(r"^\w{3}$", weather_station):
-                    errors[CONF_PRECIPITATION_STATION] = "invalid_station_name"
+                # Precipitation station codes have three or five characters
+                # (e.g. WHF, AGSTE); membership in the list was checked above.
             else:
                 precipitation_station = None
                 real_time_precipitation_name = None

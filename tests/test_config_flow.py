@@ -146,3 +146,57 @@ async def test_empty_forecast_name(hass: HomeAssistant) -> None:
     )
     assert result["errors"] == {"forecast_name": "forecast_name_empty"}
     assert_errors_translated(result)
+
+
+async def _to_station_step(hass: HomeAssistant) -> dict[str, Any]:
+    result = await _start(hass, 47.2088, 7.5323)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {"postcode": "4500", "forecast_name": "Solothurn", "update_interval": 5},
+    )
+    assert result["step_id"] == "user_three"
+    return result
+
+
+@pytest.mark.parametrize(
+    ("selection", "code"),
+    [("Riedholz / Wallierhof (WHF)", "WHF"), ("Stetten (AGSTE)", "AGSTE")],
+)
+async def test_precipitation_station_without_weather_station(
+    hass: HomeAssistant, selection: str, code: str
+) -> None:
+    result = await _to_station_step(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            "station": "No real-time weather station",
+            "real_time_name": "",
+            "precipitation_station": selection,
+            "real_time_precipitation_name": "Rain",
+        },
+    )
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Solothurn / Rain"
+    assert result["data"] == {
+        "postcode": 4500,
+        "forecast_name": "Solothurn",
+        "update_interval": 5,
+        "precipitation_station": code,
+        "real_time_precipitation_name": "Rain",
+    }
+
+
+async def test_five_letter_precipitation_station(hass: HomeAssistant) -> None:
+    result = await _to_station_step(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            "station": "Grenchen (GRE)",
+            "real_time_name": "Grenchen",
+            "precipitation_station": "Stetten (AGSTE)",
+            "real_time_precipitation_name": "Stetten",
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["precipitation_station"] == "AGSTE"
