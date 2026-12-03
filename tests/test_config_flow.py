@@ -13,7 +13,13 @@ from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.meteoswiss.const import DOMAIN
 
-from .conftest import LOCATIONS, STATION_URL, MeteoSwissAPI, fixture_bytes
+from .conftest import (
+    LOCATIONS,
+    NOMINATIM_RE,
+    STATION_URL,
+    MeteoSwissAPI,
+    fixture_bytes,
+)
 from .helpers import TRANSLATIONS, assert_errors_translated
 
 pytestmark = pytest.mark.usefixtures("meteoswiss_api")
@@ -273,3 +279,25 @@ async def test_flow_uses_the_session_of_home_assistant(
     assert "https://nominatim.openstreetmap.org/reverse" in urls
     assert STATION_URL in urls
     assert {call.library for call in meteoswiss_api.calls} == {"aiohttp"}
+
+
+async def test_postcode_cannot_be_guessed(
+    hass: HomeAssistant,
+    meteoswiss_api: MeteoSwissAPI,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """When OpenStreetMap fails, the user enters postal code and name."""
+    meteoswiss_api.replace(NOMINATIM_RE, status=503)
+    result = await _start(hass, 47.2088, 7.5323)
+    assert result["errors"] == {
+        "postcode": "cannot_query_postcode",
+        "forecast_name": "cannot_query_address",
+    }
+    assert_errors_translated(result)
+    assert _default(result, "postcode") == ""
+    assert "Cannot guess the postal code of 47.2088, 7.5323" in caplog.text
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {"postcode": "4500", "forecast_name": "Solothurn", "update_interval": 5},
+    )
+    assert result["step_id"] == "user_three"
