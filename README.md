@@ -4,20 +4,26 @@ This is the MeteoSwiss integration for Home Assistant.
 
 ## Features
 
-* Interactive setup flow with reasonably good explanations of the
-  settings.
-* Lets you determine the real-time weather update frequency.
-* Lets you customize all entities this integration provides
-  (every entity has a unique ID).
-* Detects when your real-time weather station has been retired,
-  and offers suggestions on how to fix the issue.
-* Supports hourly forecasts.
-* Supports two different real-time stations: a weather station
-  that may not give you rain data, and a precipitation station
-  that will give you rain data but may not give you other info.
-* Code is much cleaner and works properly.
+* Weather entity with the current condition and daily and hourly
+  forecasts for a Swiss postal code.
+* Sensors with the latest measurements of a real-time weather station
+  and, optionally, of a precipitation station closer to you, grouped
+  into devices.  Names are translated into seven languages; entity IDs
+  stay in English.
+* Interactive setup that guesses the postal code and the closest
+  stations from your location.
+* Change the stations, postal code and names later (*Reconfigure*), and
+  the update interval and the maximum age of measurements (*Configure*),
+  without losing entity IDs or history.
+* Shows outdated measurements as unavailable instead of as current, and
+  keeps showing the forecast when only the measurements fail, and the
+  other way around.
+* Repair issues when a station is retired or a postal code has no
+  forecast, and diagnostics for bug reports.
+* Downloads each MeteoSwiss file once for all entries, to spare the
+  free service.
 
-See below for common issues.
+Requires Home Assistant 2026.7 or newer.
 
 ## Installation
 
@@ -74,6 +80,13 @@ Restart your Home Assistant:
 ![enter image description here](https://github.com/Rudd-O/homeassistant-meteoswiss/raw/master/docs/restart.png)
 
 Now you are ready to add one or more instances of the integration.
+
+### Manual installation
+
+Copy the folder `custom_components/meteoswiss` of this repository into
+the `custom_components` folder of your Home Assistant configuration
+directory, and restart Home Assistant.  Home Assistant installs the
+library the integration needs, `hamsclientfork`, at the next start.
 
 ## Setup
 
@@ -194,7 +207,8 @@ stops updating, does not show its last value as current forever.
 ## How to create a sensor that has the weather forecast data
 
 Here is a sample of a YAML-based trigger-powered template sensor that creates
-three different sensors from a service call every fifteen minutes.  From the
+three different sensors from the `weather.get_forecasts` action every fifteen
+minutes.  From the
 sample code below, you are to modify the `entity_id` to match your own weather
 entity ID, then place the adjusted code within your Home Assistant's
 `configuration.yaml` file (under `template:` as exemplified below), then
@@ -204,11 +218,11 @@ restart Home Assistant.
 # ...
 template:
 # ...
-  - trigger:
-      - platform: time_pattern
+  - triggers:
+      - trigger: time_pattern
         minutes: /15
-    action:
-      - service: weather.get_forecasts
+    actions:
+      - action: weather.get_forecasts
         data:
           type: daily
         target:
@@ -235,26 +249,26 @@ as an attribute you can consult:
 # ...
 template:
 # ...
-  - trigger:
-    - platform: state
-      entity_id: weather.biasca_circolo_della_riviera_distretto_di_riviera_2
-    - platform: homeassistant
-      event: start
-    - platform: event
-      event_type: event_template_reloaded
-    action:
-      - service: weather.get_forecasts
+  - triggers:
+      - trigger: state
+        entity_id: weather.meteoswiss
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+    actions:
+      - action: weather.get_forecasts
         data:
           type: hourly
         target:
-          entity_id: weather.biasca_circolo_della_riviera_distretto_di_riviera_2
+          entity_id: weather.meteoswiss
         response_variable: hourly
     sensor:
-      - name: Wettervorhersage Biasca Stuendlich
-        unique_id: weather_forecast_biasca_hourly
+      - name: Hourly forecast
+        unique_id: weather_forecast_hourly
         state: "{{ now().isoformat() }}"
         attributes:
-          forecast: "{{ hourly['weather.biasca_circolo_della_riviera_distretto_di_riviera_2'].forecast }}"
+          forecast: "{{ hourly['weather.meteoswiss'].forecast }}"
 ```
 
 That one is very useful to retract awnings and other smart home activities.
@@ -284,6 +298,14 @@ logger:
 
 ## Upgrade notes / known issues
 
+* Version 1.5.0 groups the entities into devices (the forecast and each
+  station) and translates their names, for instance "Grenchen
+  temperature" or "Grenchen Temperatur".  Entity IDs, unique IDs, units
+  and history stay the same, so automations and dashboards keep working.
+  Settings can now be changed with *Configure* and *Reconfigure*; an
+  update interval below five minutes can no longer be chosen, but an
+  existing one is kept.
+
 * It used to be mandatory to select a real-time weather station during setup.
   This step (the last setup step) is now optional — you can select no weather
   station if you so desire (tracked in
@@ -299,16 +321,13 @@ logger:
   as if they were weather stations.  This is no longer possible; if you
   have this issue, upgrade this integration and choose another station with
   *Reconfigure* — the erroneous station no longer appears as an option.
-* When you upgrade, a number of entities will be created, and a number of other
-  entities will be orphaned.  The recommended upgrade path is to delete the
-  existing integration, upgrade, restart Home Assistant, and re-add the integration.
-  If you don't do this, you will have to delete entities no longer supplied
-  by the integration.  This situation is a one-time thing.  The re-setup step
-  is necessary because the old integration did not provide unique IDs.
-* There is a migration step in the code that is supposed to migrate away
-  from `configuration.yaml` setup.  I have not tested it, but you should know
-  that this is deprecated and it will raise a repairs issue to remind you
-  to delete the old YAML configuration.
+* When you upgrade from a version without unique IDs (before 1.0), a number
+  of entities will be created, and a number of other entities will be
+  orphaned.  Delete the existing integration, upgrade, restart Home
+  Assistant, and re-add the integration.  This is a one-time thing.
+* A configuration in `configuration.yaml` is imported into a config entry
+  at startup, once, and raises a repair issue reminding you to remove it.
+  YAML configuration is deprecated.
 
 ## Information sources
 
