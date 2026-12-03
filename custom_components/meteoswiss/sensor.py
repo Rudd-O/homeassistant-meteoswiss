@@ -235,7 +235,7 @@ class MeteoSwissSensor(MeteoSwissEntity, SensorEntity):
     def _measurement(self) -> StateType:
         """Return the measurement, or None if the station has none."""
         conditions = self._data["condition_by_station"].get(self._station)
-        if not conditions:
+        if not conditions or not self.coordinator.is_recent(conditions):
             return None
         measurements = cast(Mapping[str, float | None], conditions)
         return measurements.get(self.entity_description.data_id)

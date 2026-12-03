@@ -26,6 +26,7 @@ from .const import (
     CONF_UPDATE_INTERVAL,
     DOMAIN,
     entry_unique_id,
+    max_age,
     update_interval,
 )
 from .coordinator import (
@@ -127,6 +128,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MeteoSwissConfigEntry) -
             CONF_REAL_TIME_PRECIPITATION_NAME, None
         ),
         config_entry=entry,
+        max_age=datetime.timedelta(minutes=max_age(entry)),
     )
     await coordinator.async_config_entry_first_refresh()
 

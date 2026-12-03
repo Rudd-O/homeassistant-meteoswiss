@@ -126,7 +126,8 @@ Now you are ready to add one or more instances of the integration.
 In *Settings → Devices & services → MeteoSwiss*, every entry has these
 choices:
 
-* **Configure** changes the update interval.
+* **Configure** changes the update interval and the maximum age of
+  measurements (see below).
 * **Reconfigure** (in the three-dots menu) changes the postal code, the
   forecast name, the real-time stations and their names.  The entities
   keep their entity IDs and history and get their data from the new
@@ -161,6 +162,12 @@ When MeteoSwiss cannot be reached, all entities of the entry become
 unavailable, and one message is logged until the service is back.
 A sensor is also unavailable while its station does not report its
 measurement (for instance sunshine at a precipitation station).
+
+Measurements older than the maximum age, one hour unless you configure
+between 30 minutes and a day, are not shown: the sensors become
+unavailable and the weather entity shows the forecast without current
+values.  This way a station that stops reporting, or data MeteoSwiss
+stops updating, does not show its last value as current forever.
 
 ## Known limitations
 

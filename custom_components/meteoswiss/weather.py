@@ -133,35 +133,33 @@ class MeteoSwissWeather(MeteoSwissEntity, WeatherEntity):
         self.__set_data(data)
         self.async_write_ha_state()
 
+    def _recent_conditions(self) -> list[CurrentCondition]:
+        """Return the measurements younger than the maximum age."""
+        return [
+            row
+            for row in self._condition_for_all_stations or []
+            if self.coordinator.is_recent(row)
+        ]
+
     @property
     def native_temperature(self) -> float | None:
-        return condition_name_to_first_value(
-            self._condition_for_all_stations, "tre200s0"
-        )
+        return condition_name_to_first_value(self._recent_conditions(), "tre200s0")
 
     @property
     def native_pressure(self) -> float | None:
-        return condition_name_to_first_value(
-            self._condition_for_all_stations, "prestas0"
-        )
+        return condition_name_to_first_value(self._recent_conditions(), "prestas0")
 
     @property
     def humidity(self) -> float | None:
-        return condition_name_to_first_value(
-            self._condition_for_all_stations, "ure200s0"
-        )
+        return condition_name_to_first_value(self._recent_conditions(), "ure200s0")
 
     @property
     def native_wind_speed(self) -> float | None:
-        return condition_name_to_first_value(
-            self._condition_for_all_stations, "fu3010z0"
-        )
+        return condition_name_to_first_value(self._recent_conditions(), "fu3010z0")
 
     @property
     def wind_bearing(self) -> float | None:
-        return condition_name_to_first_value(
-            self._condition_for_all_stations, "dkl010z0"
-        )
+        return condition_name_to_first_value(self._recent_conditions(), "dkl010z0")
 
     @property
     def condition(self) -> str | None:

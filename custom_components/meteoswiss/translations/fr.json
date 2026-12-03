@@ -130,14 +130,16 @@
         "step": {
             "init": {
                 "title": "Options MeteoSwiss",
-                "description": "Fréquence de téléchargement des prévisions et des mesures.",
+                "description": "Fréquence de téléchargement des prévisions et des mesures, et âge maximal d'une mesure avant que les capteurs ne l'affichent comme indisponible (par exemple lorsqu'une station cesse d'émettre).",
                 "data": {
-                    "update_interval": "Intervalle de mise à jour (minutes)"
+                    "update_interval": "Intervalle de mise à jour (minutes)",
+                    "max_age": "Âge maximal des mesures (minutes)"
                 }
             }
         },
         "error": {
-            "update_interval_too_low": "L'intervalle de mise à jour est trop court ; il doit être d'au moins 5 minutes"
+            "update_interval_too_low": "L'intervalle de mise à jour est trop court ; il doit être d'au moins 5 minutes",
+            "max_age_out_of_range": "L'âge maximal doit être compris entre {min_max_age} et {max_max_age} minutes"
         }
     }
 }

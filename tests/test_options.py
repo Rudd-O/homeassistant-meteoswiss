@@ -1,4 +1,4 @@
-"""Tests for the options flow: the update interval."""
+"""Tests for the options flow: update interval and maximum age."""
 
 from __future__ import annotations
 
@@ -34,9 +34,8 @@ async def test_default_is_the_interval_of_the_entry(
 ) -> None:
     entry = await setup_entry(hass, {**SOLOTHURN_ENTRY_DATA, "update_interval": 7})
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    (field,) = result["data_schema"].schema
-    assert field == "update_interval"
-    assert field.default() == 7
+    defaults = {str(f): f.default() for f in result["data_schema"].schema}
+    assert defaults == {"update_interval": 7, "max_age": 60}
 
 
 @pytest.mark.parametrize("interval", [0, 4])
@@ -61,7 +60,7 @@ async def test_new_interval_is_used(
 
     result = await _set_interval(hass, entry.entry_id, 30)
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {"update_interval": 30}
+    assert entry.options == {"update_interval": 30, "max_age": 60}
     # The data is not changed, so a downgrade keeps working.
     assert entry.data == SOLOTHURN_ENTRY_DATA
     # The entry was reloaded with the new interval.

@@ -130,14 +130,16 @@
         "step": {
             "init": {
                 "title": "Opzioni MeteoSwiss",
-                "description": "Con quale frequenza vengono scaricate le previsioni e le misurazioni.",
+                "description": "Con quale frequenza vengono scaricate le previsioni e le misurazioni, e quanto può essere vecchia una misurazione prima che i sensori la mostrino come non disponibile (per esempio quando una stazione smette di trasmettere).",
                 "data": {
-                    "update_interval": "Intervallo di aggiornamento (minuti)"
+                    "update_interval": "Intervallo di aggiornamento (minuti)",
+                    "max_age": "Età massima delle misurazioni (minuti)"
                 }
             }
         },
         "error": {
-            "update_interval_too_low": "L'intervallo di aggiornamento è troppo breve; deve essere di almeno 5 minuti"
+            "update_interval_too_low": "L'intervallo di aggiornamento è troppo breve; deve essere di almeno 5 minuti",
+            "max_age_out_of_range": "L'età massima deve essere compresa tra {min_max_age} e {max_max_age} minuti"
         }
     }
 }

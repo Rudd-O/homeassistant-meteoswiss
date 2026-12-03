@@ -109,7 +109,10 @@ async def test_reconfiguring_a_gone_station_removes_the_issue(
         hass, entry.entry_id, station="Grenchen (GRE)", real_time_name="Grenchen"
     )
     assert registry.async_get_issue(DOMAIN, issue_id) is None
-    assert hass.states.get("sensor.gone_temperature").state == "-0.2"
+    # The entity now gets the measurements of Grenchen; the recorded ones
+    # are more than an hour old by now, so it does not show them.
+    assert entry.runtime_data.data["condition_by_station"]["GRE"]["tre200s0"] == -0.2
+    assert hass.states.get("sensor.gone_temperature").state == "unavailable"
     await _advance(hass, freezer, 65)
     assert not [i for i in registry.issues.values() if i.domain == DOMAIN]
 

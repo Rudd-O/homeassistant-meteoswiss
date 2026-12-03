@@ -130,14 +130,16 @@
         "step": {
             "init": {
                 "title": "MeteoSwiss-Optionen",
-                "description": "Wie oft die Prognose und die Messwerte heruntergeladen werden.",
+                "description": "Wie oft die Prognose und die Messwerte heruntergeladen werden, und wie alt ein Messwert sein darf, bevor die Sensoren ihn als nicht verfügbar anzeigen (zum Beispiel, wenn eine Station keine Daten mehr meldet).",
                 "data": {
-                    "update_interval": "Aktualisierungsintervall (Minuten)"
+                    "update_interval": "Aktualisierungsintervall (Minuten)",
+                    "max_age": "Höchstalter der Messwerte (Minuten)"
                 }
             }
         },
         "error": {
-            "update_interval_too_low": "Das Aktualisierungsintervall ist zu kurz; es muss mindestens 5 Minuten betragen"
+            "update_interval_too_low": "Das Aktualisierungsintervall ist zu kurz; es muss mindestens 5 Minuten betragen",
+            "max_age_out_of_range": "Das Höchstalter muss zwischen {min_max_age} und {max_max_age} Minuten liegen"
         }
     }
 }

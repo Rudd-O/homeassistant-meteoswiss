@@ -19,6 +19,7 @@ CONF_PRECIPITATION_STATION: Final = "precipitation_station"
 CONF_REAL_TIME_PRECIPITATION_NAME: Final = "real_time_precipitation_name"
 CONF_FORECASTTYPE: Final = "forecasttype"
 CONF_UPDATE_INTERVAL: Final = "update_interval"
+CONF_MAX_AGE: Final = "max_age"
 CONF_LAT: Final = "latitude"
 CONF_LON: Final = "longitude"
 
@@ -27,6 +28,11 @@ DEFAULT_UPDATE_INTERVAL: Final = 5
 # loads the free service without fresher data.  Entries with a shorter
 # interval from earlier versions keep it.
 MIN_UPDATE_INTERVAL: Final = 5
+# Minutes after which a measurement is no longer shown.  MeteoSwiss
+# publishes one every ten minutes, some minutes after it was taken.
+DEFAULT_MAX_AGE: Final = 60
+MIN_MAX_AGE: Final = 30
+MAX_MAX_AGE: Final = 24 * 60
 
 
 def update_interval(entry: ConfigEntry) -> int:
@@ -37,6 +43,11 @@ def update_interval(entry: ConfigEntry) -> int:
             entry.data.get(CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL),
         )
     )
+
+
+def max_age(entry: ConfigEntry) -> int:
+    """Return the minutes after which a measurement is outdated."""
+    return int(entry.options.get(CONF_MAX_AGE, DEFAULT_MAX_AGE))
 
 
 def entry_unique_id(data: Mapping[str, Any]) -> str:

@@ -17,6 +17,7 @@ from .const import (
     CONF_FORECAST_NAME,
     CONF_LAT,
     CONF_LON,
+    CONF_MAX_AGE,
     CONF_POSTCODE,
     CONF_PRECIPITATION_NAME,
     CONF_PRECIPITATION_STATION,
@@ -26,10 +27,13 @@ from .const import (
     CONF_UPDATE_INTERVAL,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
+    MAX_MAX_AGE,
+    MIN_MAX_AGE,
     MIN_UPDATE_INTERVAL,
     STATION_URL,
     USER_AGENT,
     entry_unique_id,
+    max_age,
     update_interval,
 )
 from .downloads import SharedDownloads, async_get_downloads
@@ -644,7 +648,7 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class MeteoSwissOptionsFlow(config_entries.OptionsFlow):
-    """Change the update interval of an entry."""
+    """Change the update interval and the maximum age of measurements."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -653,15 +657,29 @@ class MeteoSwissOptionsFlow(config_entries.OptionsFlow):
         if user_input is not None:
             if user_input[CONF_UPDATE_INTERVAL] < MIN_UPDATE_INTERVAL:
                 errors[CONF_UPDATE_INTERVAL] = "update_interval_too_low"
-            else:
+            if not MIN_MAX_AGE <= user_input[CONF_MAX_AGE] <= MAX_MAX_AGE:
+                errors[CONF_MAX_AGE] = "max_age_out_of_range"
+            if not errors:
                 return self.async_create_entry(data=user_input)
-        interval = update_interval(self.config_entry)
-        if user_input is not None:
-            interval = user_input[CONF_UPDATE_INTERVAL]
+            values = user_input
+        else:
+            values = {
+                CONF_UPDATE_INTERVAL: update_interval(self.config_entry),
+                CONF_MAX_AGE: max_age(self.config_entry),
+            }
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
-                {vol.Required(CONF_UPDATE_INTERVAL, default=interval): int}
+                {
+                    vol.Required(
+                        CONF_UPDATE_INTERVAL, default=values[CONF_UPDATE_INTERVAL]
+                    ): int,
+                    vol.Required(CONF_MAX_AGE, default=values[CONF_MAX_AGE]): int,
+                }
             ),
             errors=errors,
+            description_placeholders={
+                "min_max_age": str(MIN_MAX_AGE),
+                "max_max_age": str(MAX_MAX_AGE),
+            },
         )

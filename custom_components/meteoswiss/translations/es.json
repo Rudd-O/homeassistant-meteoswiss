@@ -130,14 +130,16 @@
         "step": {
             "init": {
                 "title": "Opciones de MeteoSwiss",
-                "description": "Con qué frecuencia se descargan el pronóstico y las mediciones.",
+                "description": "Con qué frecuencia se descargan el pronóstico y las mediciones, y qué antigüedad puede tener una medición antes de que los sensores la muestren como no disponible (por ejemplo, cuando una estación deja de informar).",
                 "data": {
-                    "update_interval": "Intervalo de actualización (minutos)"
+                    "update_interval": "Intervalo de actualización (minutos)",
+                    "max_age": "Antigüedad máxima de las mediciones (minutos)"
                 }
             }
         },
         "error": {
-            "update_interval_too_low": "El intervalo de actualización es demasiado bajo; debe ser de al menos 5 minutos"
+            "update_interval_too_low": "El intervalo de actualización es demasiado bajo; debe ser de al menos 5 minutos",
+            "max_age_out_of_range": "La antigüedad máxima debe estar entre {min_max_age} y {max_max_age} minutos"
         }
     }
 }

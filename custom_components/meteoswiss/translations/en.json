@@ -130,14 +130,16 @@
         "step": {
             "init": {
                 "title": "MeteoSwiss options",
-                "description": "How often the forecast and the measurements are downloaded.",
+                "description": "How often the forecast and the measurements are downloaded, and how old a measurement may be before the sensors show it as unavailable (for instance when a station stops reporting).",
                 "data": {
-                    "update_interval": "Update interval (minutes)"
+                    "update_interval": "Update interval (minutes)",
+                    "max_age": "Maximum age of measurements (minutes)"
                 }
             }
         },
         "error": {
-            "update_interval_too_low": "The update interval is too low; must be at least 5 minutes"
+            "update_interval_too_low": "The update interval is too low; must be at least 5 minutes",
+            "max_age_out_of_range": "The maximum age must be between {min_max_age} and {max_max_age} minutes"
         }
     }
 }

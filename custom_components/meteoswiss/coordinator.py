@@ -7,7 +7,7 @@ import time
 from typing import cast
 
 from hamsclientfork.aio import parse_conditions, parse_forecast
-from hamsclientfork.client import REQUEST_TIMEOUT, ClientResult
+from hamsclientfork.client import REQUEST_TIMEOUT, ClientResult, CurrentCondition
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
@@ -16,6 +16,7 @@ from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
 )
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_FORECAST_NAME,
@@ -24,6 +25,7 @@ from .const import (
     CONF_REAL_TIME_NAME,
     CONF_REAL_TIME_PRECIPITATION_NAME,
     CONF_STATION,
+    DEFAULT_MAX_AGE,
     DOMAIN,
 )
 from .downloads import async_get_downloads
@@ -67,8 +69,10 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
         precipitation_station: str | None,
         real_time_precipitation_station_name: str | None,
         config_entry: ConfigEntry | None = None,
+        max_age: datetime.timedelta = datetime.timedelta(minutes=DEFAULT_MAX_AGE),
     ) -> None:
         """Initialize."""
+        self.max_age = max_age
         self.first_error: dict[str, float | None] = {
             CONF_REAL_TIME_NAME: None,
             CONF_REAL_TIME_PRECIPITATION_NAME: None,
@@ -125,6 +129,24 @@ class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResu
             name=DOMAIN,
             update_interval=update_interval,
         )
+
+    def is_recent(self, condition: CurrentCondition) -> bool:
+        """Return whether a measurement is younger than the maximum age."""
+        try:
+            measured = datetime.datetime.strptime(
+                str(condition["date"]), "%Y%m%d%H%M"
+            ).replace(tzinfo=datetime.UTC)
+        except ValueError:
+            return False
+        recent = dt_util.utcnow() - measured <= self.max_age
+        if not recent:
+            _LOGGER.debug(
+                "Measurement of %s from %s is older than %s",
+                condition["station"],
+                measured,
+                self.max_age,
+            )
+        return recent
 
     @staticmethod
     def _station_issue_id(station: str, name: str) -> str:

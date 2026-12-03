@@ -130,14 +130,16 @@
         "step": {
             "init": {
                 "title": "MeteoSwiss-alternativer",
-                "description": "Hvor ofte værvarselet og målingene lastes ned.",
+                "description": "Hvor ofte værvarselet og målingene lastes ned, og hvor gammel en måling kan være før sensorene viser den som utilgjengelig (for eksempel når en stasjon slutter å rapportere).",
                 "data": {
-                    "update_interval": "Oppdateringsintervall (minutter)"
+                    "update_interval": "Oppdateringsintervall (minutter)",
+                    "max_age": "Maksimal alder på målinger (minutter)"
                 }
             }
         },
         "error": {
-            "update_interval_too_low": "Oppdateringsintervallet er for lavt; det må være minst 5 minutter"
+            "update_interval_too_low": "Oppdateringsintervallet er for lavt; det må være minst 5 minutter",
+            "max_age_out_of_range": "Maksimal alder må være mellom {min_max_age} og {max_max_age} minutter"
         }
     }
 }
