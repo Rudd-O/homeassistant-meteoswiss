@@ -7,6 +7,8 @@ from typing import Any
 import pytest
 from homeassistant.components.weather import (
     DOMAIN as WEATHER_DOMAIN,
+)
+from homeassistant.components.weather import (
     SERVICE_GET_FORECASTS,
 )
 from homeassistant.core import HomeAssistant

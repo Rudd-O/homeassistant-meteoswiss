@@ -5,7 +5,6 @@ from __future__ import annotations
 import datetime
 import logging
 import pprint
-from typing import Any, cast
 
 from hamsclientfork.client import CurrentCondition
 from homeassistant.components.weather import (
