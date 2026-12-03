@@ -21,7 +21,7 @@ jobs:
           python-version: "3.14"
       - run: pip install ruff
       - run: ruff check .
-      - run: ruff format --check tests
+      - run: ruff format --check .
 
   pytest:
     runs-on: ubuntu-latest
@@ -32,7 +32,7 @@ jobs:
           python-version: "3.14"
       - run: pip install -r requirements_test.txt
       - run: pip install $(python -c "import json; print(' '.join(json.load(open('custom_components/meteoswiss/manifest.json'))['requirements']))")
-      - run: pytest -v
+      - run: pytest -v --cov=custom_components.meteoswiss --cov-report=term-missing --cov-fail-under=95
 
   live:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
