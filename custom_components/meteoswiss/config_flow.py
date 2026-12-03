@@ -6,7 +6,7 @@ from typing import Any
 
 import aiohttp
 import voluptuous as vol
-from hamsclientfork import AsyncMeteoSwissClient, StationType
+from hamsclientfork import AsyncMeteoSwissClient, MeteoSwissFormatError, StationType
 from homeassistant import config_entries
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
@@ -400,6 +400,9 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         except (aiohttp.ClientError, TimeoutError) as exc:
             _LOGGER.warning("Cannot download the MeteoSwiss station list: %s", exc)
             return self.async_abort(reason="cannot_connect")
+        except MeteoSwissFormatError:
+            _LOGGER.exception("Cannot read the MeteoSwiss station list")
+            return self.async_abort(reason="invalid_data")
 
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -513,6 +516,9 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         except (aiohttp.ClientError, TimeoutError) as exc:
             _LOGGER.warning("Cannot download the MeteoSwiss station list: %s", exc)
             return self.async_abort(reason="cannot_connect")
+        except MeteoSwissFormatError:
+            _LOGGER.exception("Cannot read the MeteoSwiss station list")
+            return self.async_abort(reason="invalid_data")
 
         errors: dict[str, str] = {}
         if user_input is not None:

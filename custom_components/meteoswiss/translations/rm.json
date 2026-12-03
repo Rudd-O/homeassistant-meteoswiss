@@ -22,7 +22,8 @@
             "already_configured": "Giai configurà",
             "unknown": "Sbranza nunenconuschenta: plaschair da retrair pli tard",
             "cannot_connect": "Betg pussaivel da connectar cun MeteoSvizra; empruvai pli tard anc ina giada",
-            "reconfigure_successful": "Las configuraziuns èn vegnidas midadas"
+            "reconfigure_successful": "Las configuraziuns èn vegnidas midadas",
+            "invalid_data": "MeteoSvizra ha midà il format da sias datas, e questa versiun da l'integraziun na las po betg leger; tschertgai per plaschair ina actualisaziun da l'integraziun"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap n'ha betg vulì engiavinar l'adressa per Vossa plazza; As inditgai p.pl. las infurmaziuns a maun",

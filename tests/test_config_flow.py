@@ -308,3 +308,22 @@ async def test_postcode_cannot_be_guessed(
         {"postcode": "4500", "forecast_name": "Solothurn", "update_interval": 5},
     )
     assert result["step_id"] == "user_three"
+
+
+async def test_station_list_in_unknown_format(
+    hass: HomeAssistant,
+    meteoswiss_api: MeteoSwissAPI,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A changed station list aborts with an explanation, not a crash."""
+    meteoswiss_api.replace(STATION_URL, body=b"Name;Code\nGrenchen;GRE\n")
+    result = await _start(hass, 47.2088, 7.5323)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {"postcode": "4500", "forecast_name": "Solothurn", "update_interval": 5},
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "invalid_data"
+    english = json.loads((TRANSLATIONS / "en.json").read_text())
+    assert "invalid_data" in english["config"]["abort"]
+    assert "Cannot read the MeteoSwiss station list" in caplog.text

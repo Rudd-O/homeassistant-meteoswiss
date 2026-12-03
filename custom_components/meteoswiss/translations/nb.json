@@ -22,7 +22,8 @@
             "already_configured": "Byen er allerede konfigurert",
             "unknown": "Ukjent feil: prøv på nytt senere",
             "cannot_connect": "Kunne ikke koble til MeteoSveits; prøv på nytt senere",
-            "reconfigure_successful": "Innstillingene ble endret"
+            "reconfigure_successful": "Innstillingene ble endret",
+            "invalid_data": "MeteoSveits har endret formatet på dataene sine, og denne versjonen av integrasjonen kan ikke lese dem; se etter en oppdatering av integrasjonen"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap ne ønsket å gueß adresse for din lokasjon; skriv inn informasjonen selv",

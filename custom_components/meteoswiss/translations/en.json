@@ -22,7 +22,8 @@
             "already_configured": "Already configured",
             "unknown": "Unknown error: please retry later",
             "cannot_connect": "Failed to connect to MeteoSwiss; please try again later",
-            "reconfigure_successful": "The settings were changed"
+            "reconfigure_successful": "The settings were changed",
+            "invalid_data": "MeteoSwiss changed the format of its data, and this version of the integration cannot read it; please look for an update of the integration"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap refused to guess the address for your location; please enter the information manually",

@@ -22,7 +22,8 @@
             "already_configured": "Già configurato",
             "unknown": "Errore sconosciuto: per favore riprova più tardi",
             "cannot_connect": "Impossibile connettersi a MeteoSvizzera; per favore riprova più tardi",
-            "reconfigure_successful": "Le impostazioni sono state modificate"
+            "reconfigure_successful": "Le impostazioni sono state modificate",
+            "invalid_data": "MeteoSvizzera ha cambiato il formato dei suoi dati e questa versione dell'integrazione non può leggerli; cerca un aggiornamento dell'integrazione"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap rifiuta di indovinare l'indirizzo della tua posizione; per favore inserisci le informazioni manualmente",

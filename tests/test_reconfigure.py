@@ -256,3 +256,13 @@ async def test_reload_keeps_devices(hass: HomeAssistant) -> None:
     assert _device_serials(hass, entry.entry_id) == devices
     registry = er.async_get(hass)
     assert len(er.async_entries_for_config_entry(registry, entry.entry_id)) == 25
+
+
+async def test_station_list_in_unknown_format(
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI
+) -> None:
+    entry = await setup_entry(hass)
+    meteoswiss_api.replace(STATION_URL, body=b"Name;Code\nGrenchen;GRE\n")
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "invalid_data"

@@ -22,7 +22,8 @@
             "already_configured": "Déjà configurée",
             "unknown": "Erreur inconnue : veuillez réessayer plus tard",
             "cannot_connect": "Impossible de se connecter à MétéoSuisse ; veuillez réessayer plus tard",
-            "reconfigure_successful": "Les paramètres ont été modifiés"
+            "reconfigure_successful": "Les paramètres ont été modifiés",
+            "invalid_data": "MétéoSuisse a modifié le format de ses données, et cette version de l'intégration ne peut pas les lire ; veuillez chercher une mise à jour de l'intégration"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap a refusé de deviner l'adresse pour votre emplacement; veuillez entrer les informations manuellement",

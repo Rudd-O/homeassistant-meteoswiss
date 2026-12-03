@@ -154,3 +154,17 @@ def test_requirements_are_pinned() -> None:
     for requirement in map(Requirement, manifest["requirements"]):
         (specifier,) = requirement.specifier
         assert specifier.operator == "==", requirement
+
+
+async def test_data_in_unknown_format_is_explained(
+    hass: HomeAssistant, meteoswiss_api: MeteoSwissAPI
+) -> None:
+    """A changed file is reported as such, not as a KeyError."""
+    meteoswiss_api.replace(
+        "https://data.geo.admin.ch/ch.meteoschweiz.messwerte-aktuell/VQHA80.csv",
+        body=b"Station;Datum\nGRE;202612030920\n",
+    )
+    entry = await setup_entry(hass)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.reason is not None
+    assert "Unexpected format of the measurements" in entry.reason

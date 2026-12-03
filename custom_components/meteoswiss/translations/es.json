@@ -22,7 +22,8 @@
             "already_configured": "Ya ha sido configurada",
             "unknown": "Error desconocido; por favor intente más tarde",
             "cannot_connect": "No se pudo conectar con MeteoSuiza; por favor intente más tarde",
-            "reconfigure_successful": "La configuración ha sido cambiada"
+            "reconfigure_successful": "La configuración ha sido cambiada",
+            "invalid_data": "MeteoSuiza cambió el formato de sus datos y esta versión de la integración no puede leerlos; busque una actualización de la integración"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap no pudo inferir su dirección; por favor entre la información manualmente",
