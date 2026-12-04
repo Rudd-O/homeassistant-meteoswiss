@@ -1,0 +1,1113 @@
+{
+ "entity_registry": {
+  "version": 1,
+  "minor_version": 23,
+  "key": "core.entity_registry",
+  "data": {
+   "entities": [
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.grenchen_temperature",
+     "hidden_by": null,
+     "icon": null,
+     "id": "0fceb260f384e39e837ff857144fd2ca",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Grenchen temperature",
+     "options": {
+      "sensor": {
+       "suggested_display_precision": 1
+      }
+     },
+     "original_device_class": "temperature",
+     "original_icon": "mdi:thermometer",
+     "original_name": "Grenchen temperature",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-temperature",
+     "previous_unique_id": null,
+     "unit_of_measurement": "\u00b0C"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.grenchen_10_minute_rain",
+     "hidden_by": null,
+     "icon": null,
+     "id": "6b73569c927b388f7b2c202336e3a183",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Grenchen 10 minute rain",
+     "options": {
+      "sensor": {
+       "suggested_display_precision": 0
+      }
+     },
+     "original_device_class": "precipitation",
+     "original_icon": "mdi:water",
+     "original_name": "Grenchen 10 minute rain",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-10minrain",
+     "previous_unique_id": null,
+     "unit_of_measurement": "mm"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.grenchen_10_minute_sun",
+     "hidden_by": null,
+     "icon": null,
+     "id": "2f2bcbbce27da56e5c5dd2c8ab294abb",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Grenchen 10 minute sun",
+     "options": {},
+     "original_device_class": null,
+     "original_icon": "mdi:weather-sunny",
+     "original_name": "Grenchen 10 minute sun",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-10minsun",
+     "previous_unique_id": null,
+     "unit_of_measurement": "min"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.grenchen_sun_irradiation",
+     "hidden_by": null,
+     "icon": null,
+     "id": "02a4d59ee24588a50cfd6dc7760ebda8",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Grenchen sun irradiation",
+     "options": {
+      "sensor": {
+       "suggested_display_precision": 0
+      }
+     },
+     "original_device_class": "irradiance",
+     "original_icon": "mdi:weather-sunny",
+     "original_name": "Grenchen sun irradiation",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-sun_radiant",
+     "previous_unique_id": null,
+     "unit_of_measurement": "W/m\u00b2"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.grenchen_humidity",
+     "hidden_by": null,
+     "icon": null,
+     "id": "832fa808ad347ae7cba6008c82992f76",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Grenchen humidity",
+     "options": {},
+     "original_device_class": "humidity",
+     "original_icon": "mdi:water-percent",
+     "original_name": "Grenchen humidity",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-humidity",
+     "previous_unique_id": null,
+     "unit_of_measurement": "%"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.grenchen_dew_point",
+     "hidden_by": null,
+     "icon": null,
+     "id": "b922d1812038103cd98b842a003efc84",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Grenchen dew point",
+     "options": {},
+     "original_device_class": null,
+     "original_icon": "mdi:weather-fog",
+     "original_name": "Grenchen dew point",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-dew_point",
+     "previous_unique_id": null,
+     "unit_of_measurement": "\u00b0C"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.grenchen_wind_direction",
+     "hidden_by": null,
+     "icon": null,
+     "id": "2f192adb33fdb45a80fdcd2af4d014da",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Grenchen wind direction",
+     "options": {},
+     "original_device_class": null,
+     "original_icon": "mdi:compass-rose",
+     "original_name": "Grenchen wind direction",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-wind_direction",
+     "previous_unique_id": null,
+     "unit_of_measurement": "\u00b0"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.grenchen_wind_speed",
+     "hidden_by": null,
+     "icon": null,
+     "id": "d46f9cd283f9a13a66b48f9328dc4c26",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Grenchen wind speed",
+     "options": {},
+     "original_device_class": null,
+     "original_icon": "mdi:weather-windy",
+     "original_name": "Grenchen wind speed",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-wind_speed",
+     "previous_unique_id": null,
+     "unit_of_measurement": "km/h"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.grenchen_wind_speed_max",
+     "hidden_by": null,
+     "icon": null,
+     "id": "3f42d4b5d1d040776fb3ea4fc4222a4e",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Grenchen wind speed max",
+     "options": {},
+     "original_device_class": null,
+     "original_icon": "mdi:weather-windy",
+     "original_name": "Grenchen wind speed max",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-wind_speed_max",
+     "previous_unique_id": null,
+     "unit_of_measurement": "km/h"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.grenchen_pressure",
+     "hidden_by": null,
+     "icon": null,
+     "id": "2620e4db2a6912709270d5769e52d3ce",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Grenchen pressure",
+     "options": {
+      "sensor": {
+       "suggested_display_precision": 2
+      }
+     },
+     "original_device_class": "atmospheric_pressure",
+     "original_icon": "mdi:gauge",
+     "original_name": "Grenchen pressure",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-pressure",
+     "previous_unique_id": null,
+     "unit_of_measurement": "hPa"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.grenchen_pressure_qff",
+     "hidden_by": null,
+     "icon": null,
+     "id": "665dbb4d121a9f6f470d139f483b5ce2",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Grenchen pressure QFF",
+     "options": {
+      "sensor": {
+       "suggested_display_precision": 2
+      }
+     },
+     "original_device_class": "atmospheric_pressure",
+     "original_icon": "mdi:gauge",
+     "original_name": "Grenchen pressure QFF",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-pressure_qff",
+     "previous_unique_id": null,
+     "unit_of_measurement": "hPa"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.grenchen_pressure_qnh",
+     "hidden_by": null,
+     "icon": null,
+     "id": "dfaeb1b2a5f06d13c5da714b73517039",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Grenchen pressure QNH",
+     "options": {
+      "sensor": {
+       "suggested_display_precision": 2
+      }
+     },
+     "original_device_class": "atmospheric_pressure",
+     "original_icon": "mdi:gauge",
+     "original_name": "Grenchen pressure QNH",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-pressure_qnh",
+     "previous_unique_id": null,
+     "unit_of_measurement": "hPa"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.riedholz_temperature",
+     "hidden_by": null,
+     "icon": null,
+     "id": "e4692ff740e82744f4b742614aacc66c",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Riedholz temperature",
+     "options": {
+      "sensor": {
+       "suggested_display_precision": 1
+      }
+     },
+     "original_device_class": "temperature",
+     "original_icon": "mdi:thermometer",
+     "original_name": "Riedholz temperature",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-temperature-precipitation",
+     "previous_unique_id": null,
+     "unit_of_measurement": "\u00b0C"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.riedholz_10_minute_rain",
+     "hidden_by": null,
+     "icon": null,
+     "id": "113b59d050f914bff9aff89a9da728b9",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Riedholz 10 minute rain",
+     "options": {
+      "sensor": {
+       "suggested_display_precision": 0
+      }
+     },
+     "original_device_class": "precipitation",
+     "original_icon": "mdi:water",
+     "original_name": "Riedholz 10 minute rain",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-10minrain-precipitation",
+     "previous_unique_id": null,
+     "unit_of_measurement": "mm"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.riedholz_10_minute_sun",
+     "hidden_by": null,
+     "icon": null,
+     "id": "afde6f305a93c9a5503bb0cde0611892",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Riedholz 10 minute sun",
+     "options": {},
+     "original_device_class": null,
+     "original_icon": "mdi:weather-sunny",
+     "original_name": "Riedholz 10 minute sun",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-10minsun-precipitation",
+     "previous_unique_id": null,
+     "unit_of_measurement": "min"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.riedholz_sun_irradiation",
+     "hidden_by": null,
+     "icon": null,
+     "id": "fc566773c9906c0354ecab1b0a0f7e31",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Riedholz sun irradiation",
+     "options": {
+      "sensor": {
+       "suggested_display_precision": 0
+      }
+     },
+     "original_device_class": "irradiance",
+     "original_icon": "mdi:weather-sunny",
+     "original_name": "Riedholz sun irradiation",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-sun_radiant-precipitation",
+     "previous_unique_id": null,
+     "unit_of_measurement": "W/m\u00b2"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.riedholz_humidity",
+     "hidden_by": null,
+     "icon": null,
+     "id": "7eb4f6ac73c065d5298a43f9543e5b9e",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Riedholz humidity",
+     "options": {},
+     "original_device_class": "humidity",
+     "original_icon": "mdi:water-percent",
+     "original_name": "Riedholz humidity",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-humidity-precipitation",
+     "previous_unique_id": null,
+     "unit_of_measurement": "%"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.riedholz_dew_point",
+     "hidden_by": null,
+     "icon": null,
+     "id": "32a37a7346c8a1c6ae4732af48750bb5",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Riedholz dew point",
+     "options": {},
+     "original_device_class": null,
+     "original_icon": "mdi:weather-fog",
+     "original_name": "Riedholz dew point",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-dew_point-precipitation",
+     "previous_unique_id": null,
+     "unit_of_measurement": "\u00b0C"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.riedholz_wind_direction",
+     "hidden_by": null,
+     "icon": null,
+     "id": "59738a116b488e1d77bcc8add3cf0b2a",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Riedholz wind direction",
+     "options": {},
+     "original_device_class": null,
+     "original_icon": "mdi:compass-rose",
+     "original_name": "Riedholz wind direction",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-wind_direction-precipitation",
+     "previous_unique_id": null,
+     "unit_of_measurement": "\u00b0"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.riedholz_wind_speed",
+     "hidden_by": null,
+     "icon": null,
+     "id": "b0b05fcdcf87df7654aa65605d0c446c",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Riedholz wind speed",
+     "options": {},
+     "original_device_class": null,
+     "original_icon": "mdi:weather-windy",
+     "original_name": "Riedholz wind speed",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-wind_speed-precipitation",
+     "previous_unique_id": null,
+     "unit_of_measurement": "km/h"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.riedholz_wind_speed_max",
+     "hidden_by": null,
+     "icon": null,
+     "id": "da353f52b65de2a6280bbf06cf8052e6",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Riedholz wind speed max",
+     "options": {},
+     "original_device_class": null,
+     "original_icon": "mdi:weather-windy",
+     "original_name": "Riedholz wind speed max",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-wind_speed_max-precipitation",
+     "previous_unique_id": null,
+     "unit_of_measurement": "km/h"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.riedholz_pressure",
+     "hidden_by": null,
+     "icon": null,
+     "id": "d06b9ac2385f842aefa7445fda6b9569",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Riedholz pressure",
+     "options": {
+      "sensor": {
+       "suggested_display_precision": 2
+      }
+     },
+     "original_device_class": "atmospheric_pressure",
+     "original_icon": "mdi:gauge",
+     "original_name": "Riedholz pressure",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-pressure-precipitation",
+     "previous_unique_id": null,
+     "unit_of_measurement": "hPa"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.riedholz_pressure_qff",
+     "hidden_by": null,
+     "icon": null,
+     "id": "fa4d8acdac02f1034a418496c2bb68d6",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Riedholz pressure QFF",
+     "options": {
+      "sensor": {
+       "suggested_display_precision": 2
+      }
+     },
+     "original_device_class": "atmospheric_pressure",
+     "original_icon": "mdi:gauge",
+     "original_name": "Riedholz pressure QFF",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-pressure_qff-precipitation",
+     "previous_unique_id": null,
+     "unit_of_measurement": "hPa"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": {
+      "state_class": "measurement"
+     },
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "sensor.riedholz_pressure_qnh",
+     "hidden_by": null,
+     "icon": null,
+     "id": "247e66c4ea4b55a0e0761f5eb7e43e0a",
+     "has_entity_name": false,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Riedholz pressure QNH",
+     "options": {
+      "sensor": {
+       "suggested_display_precision": 2
+      }
+     },
+     "original_device_class": "atmospheric_pressure",
+     "original_icon": "mdi:gauge",
+     "original_name": "Riedholz pressure QNH",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 0,
+     "translation_key": null,
+     "unique_id": "sensor.01KTESTENTRY-pressure_qnh-precipitation",
+     "previous_unique_id": null,
+     "unit_of_measurement": "hPa"
+    },
+    {
+     "aliases": [],
+     "aliases_v2": [
+      null
+     ],
+     "area_id": null,
+     "categories": {},
+     "capabilities": null,
+     "config_entry_id": "01KTESTENTRY",
+     "config_subentry_id": null,
+     "created_at": "2026-12-03T09:25:00+00:00",
+     "device_class": null,
+     "device_id": null,
+     "disabled_by": null,
+     "entity_category": null,
+     "entity_id": "weather.solothurn",
+     "hidden_by": null,
+     "icon": null,
+     "id": "8f6cd7fd551be3496fca557d20aca95f",
+     "has_entity_name": true,
+     "labels": [],
+     "modified_at": "2026-12-03T09:25:00+00:00",
+     "name": null,
+     "object_id_base": "Solothurn",
+     "options": {},
+     "original_device_class": null,
+     "original_icon": null,
+     "original_name": "Solothurn",
+     "platform": "meteoswiss",
+     "suggested_object_id": null,
+     "supported_features": 3,
+     "translation_key": null,
+     "unique_id": "weather.01KTESTENTRY",
+     "previous_unique_id": null,
+     "unit_of_measurement": null
+    }
+   ],
+   "deleted_entities": [],
+   "settings": {
+    "entity_id_parts": null
+   }
+  }
+ },
+ "states": {
+  "sensor.grenchen_temperature": [
+   "-0.2",
+   "\u00b0C"
+  ],
+  "sensor.grenchen_10_minute_rain": [
+   "0.0",
+   "mm"
+  ],
+  "sensor.grenchen_10_minute_sun": [
+   "0.0",
+   "min"
+  ],
+  "sensor.grenchen_sun_irradiation": [
+   "51.0",
+   "W/m\u00b2"
+  ],
+  "sensor.grenchen_humidity": [
+   "99.2",
+   "%"
+  ],
+  "sensor.grenchen_dew_point": [
+   "-0.3",
+   "\u00b0C"
+  ],
+  "sensor.grenchen_wind_direction": [
+   "24.0",
+   "\u00b0"
+  ],
+  "sensor.grenchen_wind_speed": [
+   "4.3",
+   "km/h"
+  ],
+  "sensor.grenchen_wind_speed_max": [
+   "6.8",
+   "km/h"
+  ],
+  "sensor.grenchen_pressure": [
+   "984.1",
+   "hPa"
+  ],
+  "sensor.grenchen_pressure_qff": [
+   "1038.0",
+   "hPa"
+  ],
+  "sensor.grenchen_pressure_qnh": [
+   "1035.5",
+   "hPa"
+  ],
+  "sensor.riedholz_temperature": [
+   "unavailable",
+   "\u00b0C"
+  ],
+  "sensor.riedholz_10_minute_rain": [
+   "unavailable",
+   "mm"
+  ],
+  "sensor.riedholz_10_minute_sun": [
+   "unavailable",
+   "min"
+  ],
+  "sensor.riedholz_sun_irradiation": [
+   "unavailable",
+   "W/m\u00b2"
+  ],
+  "sensor.riedholz_humidity": [
+   "unavailable",
+   "%"
+  ],
+  "sensor.riedholz_dew_point": [
+   "unavailable",
+   "\u00b0C"
+  ],
+  "sensor.riedholz_wind_direction": [
+   "unavailable",
+   "\u00b0"
+  ],
+  "sensor.riedholz_wind_speed": [
+   "unavailable",
+   "km/h"
+  ],
+  "sensor.riedholz_wind_speed_max": [
+   "unavailable",
+   "km/h"
+  ],
+  "sensor.riedholz_pressure": [
+   "unavailable",
+   "hPa"
+  ],
+  "sensor.riedholz_pressure_qff": [
+   "unavailable",
+   "hPa"
+  ],
+  "sensor.riedholz_pressure_qnh": [
+   "unavailable",
+   "hPa"
+  ],
+  "weather.solothurn": [
+   "fog",
+   null
+  ]
+ }
+}

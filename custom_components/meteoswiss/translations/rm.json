@@ -6,32 +6,35 @@
         },
         "station_no_data": {
             "title": "Meteo Stazione meteorologica svizra para dad esser sparida",
-            "description": "La staziun da meteorologia a temp real MeteoSvizra nizzegia ({station}) na porscha naginas datas pli.\n\nCitads Actualmain cumpiglia la suletta pussaivladad da reparar l'integraziun da MeteoSvizra, tschernind ina nova staziun da meteorologia per propi.\n\n Fin che questa reparatura è fatga vegnan a mussar tut ils sensurs da l'aura reals e tut las reportaschas che derivan da questa staziun sco betg disponiblas."
+            "description": "La staziun meteorologica en temp real che MeteoSvizra dovra ({station}) na porscha naginas datas pli.\n\nPer reparar quai, avra l'integraziun da MeteoSvizra, tscherna **Reconfigurar** en il menu da l'endataziun e tscherna in'autra staziun en temp real. Ils sensurs mantegnan lur IDs d'entitad.\n\nFin che questa reparatura è fatga, vegnan tut ils sensurs e rapports da questa staziun mussads sco betg disponibels."
         },
         "postcode_no_data": {
             "title": "MeteoSwiss appears not to provide forecasts for postal code",
-            "description": "The postal code {postcode} does not appear to have any forecast available.\n\nCurrently, the only repair possible involves removing and re-adding the MeteoSwiss integration, selecting a new post code.\n\nUntil this repair is made, the forecast will show as unavailable."
+            "description": "Per il numer postal {postcode} na para nagina prognosa dad esser disponibla.\n\nPer reparar quai, avra l'integraziun da MeteoSvizra, tscherna **Reconfigurar** en il menu da l'endataziun ed endatescha in auter numer postal. L'entitad da l'aura mantegna sia ID.\n\nFin che questa reparatura è fatga, vegn la prognosa mussada sco betg disponibla."
         },
         "improperly_configured": {
             "title": "Meteo Integraziun svizra da configuraziun sbagliada",
-            "description": "L'integraziun da MeteoSvizra cun la data d'entrada {entry_id} vegn configurada en moda abusiva.\n\nPlei per plaschair stizzar Vossa entrada da configuraziun e la reconstruir."
+            "description": "L'integraziun da MeteoSvizra cun l'ID d'endataziun {entry_id} n'è betg configurada correctamain: ella n'ha nagin num.\n\nPer reparar quai, avra l'integraziun da MeteoSvizra, tscherna **Reconfigurar** en il menu da l'endataziun ed endatescha in num per la prognosa."
         }
     },
     "config": {
         "abort": {
             "already_configured": "Giai configurà",
-            "unknown": "Sbranza nunenconuschenta: plaschair da retrair pli tard"
+            "unknown": "Sbranza nunenconuschenta: plaschair da retrair pli tard",
+            "cannot_connect": "Betg pussaivel da connectar cun MeteoSvizra; empruvai pli tard anc ina giada",
+            "reconfigure_successful": "Las configuraziuns èn vegnidas midadas",
+            "invalid_data": "MeteoSvizra ha midà il format da sias datas, e questa versiun da l'integraziun na las po betg leger; tschertgai per plaschair ina actualisaziun da l'integraziun"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap n'ha betg vulì engiavinar l'adressa per Vossa plazza; As inditgai p.pl. las infurmaziuns a maun",
             "cannot_query_postcode": "OpenStreetMap ha refusà d'enriclar il numer da posta per Vossa plazza; inditgai p.pl. las infurmaziuns a maun",
-            "lat": "La lita furnida na croda betg tranter -90 y 90 grad",
-            "lon": "La lunghezza furnida na croda betg tranter -180 y 180 grad",
+            "lat": "La latitudina furnida na croda betg tranter -90 e 90 grads",
+            "lon": "La longitudina furnida na croda betg tranter -180 e 180 grads",
             "invalid_station_name": "Il num da la staziun è nunvalaivel; per plaschair controlla {station_url} per la glista da las staziuns",
             "invalid_postcode": "Il numer da posta è nunvalaivel; questa integraziun funcziuna mo cun ils numers postals svizzers",
             "forecast_name_empty": "Problems na pon ins betg dir vids",
             "empty_name": "Il num da la display è vid",
-            "update_interval_too_low": "L'interval d'actualisaziun è memia bass; i sto esser almain 1 minuta"
+            "update_interval_too_low": "L'interval d'actualisaziun è memia curt; el sto esser almain 5 minutas"
         },
         "step": {
             "user": {
@@ -53,14 +56,90 @@
             },
             "user_three": {
                 "data": {
-                    "Staziun": "Staziun meteorologia per propi",
+                    "station": "Staziun meteorologia per propi",
                     "real_time_name": "Nums d'unitad per propi",
                     "precipitation_station": "Staziun da precipitaziuns per propi",
                     "real_time_precipitation_name": "Drecipitaziuns en temp real"
                 },
                 "description": "La staziun meteorologica per propi serva a sondar l'aura actuala a la staziun e la furnescha sco sensurs. Eleger l'emprima varianta da la glista impedescha sensurs da l'aura en temp real.\n\nI vegn tschernida ina staziun meteorologica, serva ils nums da las unitads en temp real, il champ per numnar las unitads en temp real (sensurs).  Sch'i na vegn tschernida nagina staziun, ignoreschan ins ils nums dal sectur real.\n{station_url} numna las staziuns meteorologicas che stattan a disposiziun.",
                 "title": "Aura per propi"
+            },
+            "reconfigure": {
+                "title": "Midar las configuraziuns da MeteoSvizra",
+                "description": "Mida il numer postal da la prognosa, las staziuns en temp real ed lur nums. Las entitads ed lur IDs restan.\n\nLa emprima opziun d'ina glista da staziuns allontanescha ils sensurs da quella staziun.\n\n{station_url} enumerescha las staziuns en temp real disponiblas.",
+                "data": {
+                    "postcode": "Postcode",
+                    "forecast_name": "la previsiun (aura) num da l'interpresa",
+                    "station": "Staziun meteorologia per propi",
+                    "real_time_name": "Nums d'unitad per propi",
+                    "precipitation_station": "Staziun da precipitaziuns per propi",
+                    "real_time_precipitation_name": "Drecipitaziuns en temp real"
+                }
             }
+        }
+    },
+    "exceptions": {
+        "improperly_configured": {
+            "message": "L'endataziun da configuraziun {entry_id} n'ha nagin num; reconfigurescha ella ed endatescha in num per la prognosa"
+        },
+        "update_failed": {
+            "message": "Errur cun retschaiver las datas da MeteoSvizra: {error}"
+        }
+    },
+    "entity": {
+        "sensor": {
+            "temperature": {
+                "name": "temperatura"
+            },
+            "rain_10min": {
+                "name": "precipitaziun 10 minutas"
+            },
+            "sunshine_10min": {
+                "name": "sulegl 10 minutas"
+            },
+            "irradiance": {
+                "name": "radiaziun globala"
+            },
+            "humidity": {
+                "name": "umiditad"
+            },
+            "dew_point": {
+                "name": "punct da rusada"
+            },
+            "wind_direction": {
+                "name": "direcziun dal vent"
+            },
+            "wind_speed": {
+                "name": "sveltezza dal vent"
+            },
+            "wind_gust": {
+                "name": "sveltezza maximala dal vent"
+            },
+            "pressure": {
+                "name": "pressiun"
+            },
+            "pressure_qff": {
+                "name": "pressiun QFF"
+            },
+            "pressure_qnh": {
+                "name": "pressiun QNH"
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Opziuns da MeteoSvizra",
+                "description": "Quant savens che la prognosa e las mesiraziuns vegnan chargiadas giu, e quant veglia ch'ina mesiraziun dastga esser avant ch'ils sensurs la mussan sco betg disponibla (per exempel sch'ina staziun na rapporta betg pli).",
+                "data": {
+                    "update_interval": "Interval d'actualisaziun (minutas)",
+                    "max_age": "Vegliadetgna maximala da las mesiraziuns (minutas)"
+                }
+            }
+        },
+        "error": {
+            "update_interval_too_low": "L'interval d'actualisaziun è memia curt; el sto esser almain 5 minutas",
+            "max_age_out_of_range": "La vegliadetgna maximala sto esser tranter {min_max_age} e {max_max_age} minutas"
         }
     }
 }

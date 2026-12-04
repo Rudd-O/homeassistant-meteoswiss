@@ -2,38 +2,66 @@
 
 import datetime
 import logging
-import time
-from typing import Literal, cast
+from typing import Literal
 
-from async_timeout import timeout
-from hamsclientfork import meteoSwissClient
-from hamsclientfork.client import ClientResult
+import voluptuous as vol
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import CONF_NAME, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.issue_registry import IssueSeverity
 from homeassistant.helpers.typing import ConfigType
-from homeassistant.helpers.update_coordinator import (
-    DataUpdateCoordinator,
-    UpdateFailed,
-)
 
-from custom_components.meteoswiss.const import (
+from .const import (
     CONF_FORECAST_NAME,
     CONF_POSTCODE,
+    CONF_PRECIPITATION_NAME,
     CONF_PRECIPITATION_STATION,
     CONF_REAL_TIME_NAME,
     CONF_REAL_TIME_PRECIPITATION_NAME,
     CONF_STATION,
     CONF_UPDATE_INTERVAL,
-    DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
+    entry_unique_id,
+    max_age,
+    update_interval,
 )
+from .coordinator import (
+    MeteoSwissClientResult,
+    MeteoSwissConfigEntry,
+    MeteoSwissDataUpdateCoordinator,
+)
+from .entity import current_identifiers
+
+__all__ = [
+    "MeteoSwissClientResult",
+    "MeteoSwissConfigEntry",
+    "MeteoSwissDataUpdateCoordinator",
+]
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.SENSOR, Platform.WEATHER]
-MAX_CONTINUOUS_ERROR_TIME = 60 * 60
+
+# The deprecated YAML configuration, imported into a config entry at startup.
+CONFIG_SCHEMA = vol.Schema(
+    {
+        DOMAIN: vol.Schema(
+            {
+                vol.Required(CONF_NAME): cv.string,
+                vol.Required(CONF_POSTCODE): vol.Coerce(int),
+                vol.Optional(CONF_STATION): cv.string,
+                vol.Optional(CONF_PRECIPITATION_STATION): cv.string,
+                vol.Optional(CONF_PRECIPITATION_NAME): cv.string,
+                vol.Optional(CONF_UPDATE_INTERVAL): vol.Coerce(int),
+            },
+            extra=vol.ALLOW_EXTRA,
+        )
+    },
+    extra=vol.ALLOW_EXTRA,
+)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> Literal[True]:
@@ -53,10 +81,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> Literal[True]:
     return True
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    hass.data.setdefault(DOMAIN, {})
-
+async def async_setup_entry(hass: HomeAssistant, entry: MeteoSwissConfigEntry) -> bool:
+    """Set up a MeteoSwiss forecast and its stations from a config entry."""
     _LOGGER.debug("Current configuration: %s", entry.data)
+    improperly_configured = f"{entry.entry_id}_improperly_configured_{DOMAIN}"
     name = entry.data.get(
         CONF_FORECAST_NAME,
         entry.data.get(
@@ -69,7 +97,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         ir.async_create_issue(
             hass,
             DOMAIN,
-            f"{entry_id}_improperly_configured_{DOMAIN}",
+            improperly_configured,
             is_fixable=False,
             is_persistent=False,
             severity=IssueSeverity.ERROR,
@@ -78,15 +106,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 "entry_id": entry_id,
             },
         )
-        return False
-
-    interval = datetime.timedelta(
-        seconds=entry.data.get(
-            CONF_UPDATE_INTERVAL,
-            DEFAULT_UPDATE_INTERVAL,
+        raise ConfigEntryError(
+            translation_domain=DOMAIN,
+            translation_key="improperly_configured",
+            translation_placeholders={"entry_id": entry_id},
         )
-        * 60
-    )
+
+    # The entry may have been repaired by a reconfiguration.
+    ir.async_delete_issue(hass, DOMAIN, improperly_configured)
+
+    interval = datetime.timedelta(minutes=update_interval(entry))
     coordinator = MeteoSwissDataUpdateCoordinator(
         hass,
         interval,
@@ -98,18 +127,64 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         real_time_precipitation_station_name=entry.data.get(
             CONF_REAL_TIME_PRECIPITATION_NAME, None
         ),
+        config_entry=entry,
+        max_age=datetime.timedelta(minutes=max_age(entry)),
     )
     await coordinator.async_config_entry_first_refresh()
 
     entry.async_on_unload(entry.add_update_listener(update_listener))
 
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    entry.runtime_data = coordinator
 
     await hass.config_entries.async_forward_entry_setups(
         entry,
         PLATFORMS,
     )
+    _remove_stale_devices(hass, entry, coordinator)
 
+    return True
+
+
+def _remove_stale_devices(
+    hass: HomeAssistant,
+    entry: MeteoSwissConfigEntry,
+    coordinator: MeteoSwissDataUpdateCoordinator,
+) -> None:
+    """Remove the devices of stations the entry no longer uses.
+
+    Their entities are removed with them.
+    """
+    current = current_identifiers(entry.entry_id, coordinator)
+    registry = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+        if not device.identifiers & current:
+            _LOGGER.debug("Removing the device %s of an old station", device.name)
+            registry.async_update_device(
+                device.id, remove_config_entry_id=entry.entry_id
+            )
+
+
+async def async_migrate_entry(
+    hass: HomeAssistant, entry: MeteoSwissConfigEntry
+) -> bool:
+    """Migrate entries created by older versions.  The data is not changed."""
+    if entry.version > 1:
+        # Created by a newer version of the integration; cannot downgrade.
+        return False
+    if entry.minor_version < 2:
+        # 1.2: entries get a unique ID, unless an identical entry has it.
+        unique_id = entry_unique_id(entry.data)
+        taken = any(
+            other.unique_id == unique_id
+            for other in hass.config_entries.async_entries(DOMAIN)
+            if other.entry_id != entry.entry_id
+        )
+        hass.config_entries.async_update_entry(
+            entry,
+            unique_id=entry.unique_id or (None if taken else unique_id),
+            minor_version=2,
+        )
+        _LOGGER.debug("Migrated %s to 1.2, unique ID %s", entry.title, entry.unique_id)
     return True
 
 
@@ -118,212 +193,18 @@ async def update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: MeteoSwissConfigEntry) -> bool:
     """Unload a config entry."""
-    unload_ok = await hass.config_entries.async_unload_platforms(
-        entry,
-        PLATFORMS,
-    )
-
-    if unload_ok:
-        hass.data[DOMAIN].pop(entry.entry_id)
-
-    return unload_ok
-
-
-class MeteoSwissClientResult(ClientResult):
-    # Forecast attributes.
-    postcode: int  # e.g. 8005
-    forecast_name: str
-    # Real-time weather station attributes.
-    station: str | None  # e.g. BLA
-    real_time_name: str | None
-    # Real-time precipitation station attributes.
-    precipitation_station: str | None  # e.g. BEL
-    real_time_precipitation_name: str | None
-
-
-class MeteoSwissDataUpdateCoordinator(DataUpdateCoordinator[MeteoSwissClientResult]):
-    """Class to manage fetching MeteoSwiss data API."""
-
-    data: MeteoSwissClientResult
-
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        update_interval: datetime.timedelta,
-        postcode: int,
-        forecast_name: str,
-        weather_station: str | None,
-        real_time_weather_station_name: str | None,
-        precipitation_station: str | None,
-        real_time_precipitation_station_name: str | None,
-    ) -> None:
-        """Initialize."""
-        self.first_error: dict[str, float | None] = {
-            CONF_REAL_TIME_NAME: None,
-            CONF_REAL_TIME_PRECIPITATION_NAME: None,
-            CONF_POSTCODE: None,
-        }
-        self.error_raised = {
-            CONF_REAL_TIME_NAME: False,
-            CONF_REAL_TIME_PRECIPITATION_NAME: False,
-            CONF_POSTCODE: False,
-        }
-        self.hass = hass
-        self.postcode = postcode
-        self.forecast_name = forecast_name
-        _LOGGER.debug(
-            "Forecast %s will be provided for post code %s every %s",
-            forecast_name,
-            postcode,
-            update_interval,
-        )
-
-        self.weather_station = weather_station
-        self.real_time_weather_station_name = real_time_weather_station_name
-        if weather_station:
-            _LOGGER.debug(
-                "Real-time weather %s will be updated from %s every %s",
-                real_time_weather_station_name,
-                weather_station,
-                update_interval,
-            )
-
-        self.precipitation_station = precipitation_station
-        self.real_time_precipitation_station_name = real_time_precipitation_station_name
-        if precipitation_station:
-            _LOGGER.debug(
-                "Real-time precipitation %s will be updated from %s every %s",
-                real_time_precipitation_station_name,
-                precipitation_station,
-                update_interval,
-            )
-
-        self.client = meteoSwissClient(  # type:ignore[no-untyped-call]
-            "%s / %s / %s"
-            % (
-                forecast_name,
-                real_time_weather_station_name,
-                real_time_precipitation_station_name,
-            ),
-            postcode,
-            weather_station if weather_station else "NO STATION",
-            precipitation_station if precipitation_station else "NO STATION",
-        )
-        _LOGGER.debug("Client obtained")
-
-        super().__init__(
-            hass,
-            _LOGGER,
-            name=DOMAIN,
-            update_interval=update_interval,
-        )
-
-    async def _async_update_data(self) -> MeteoSwissClientResult:
-        """Update data via library."""
-        try:
-            async with timeout(15):
-                data = await self.hass.async_add_executor_job(
-                    self.client.get_typed_data,
-                )
-        except Exception as exc:
-            _LOGGER.exception("Failed getting data")
-            raise UpdateFailed(exc) from exc
-
-        # _LOGGER.debug("Data obtained (%s):\n%s", type(data), pprint.pformat(data))
-        for station, name in (
-            (self.weather_station, CONF_REAL_TIME_NAME),
-            (
-                self.precipitation_station,
-                CONF_REAL_TIME_PRECIPITATION_NAME,
-            ),
-        ):
-            if station:
-                if not data["condition_by_station"].get(station):
-                    # Oh no.  We could not retrieve the URL.
-                    # We try 20 times.  If it does not succeed,
-                    # we will induce a config error.
-                    _LOGGER.warning(
-                        "Station %s (%s) provided us with no real-time data",
-                        station,
-                        name,
-                    )
-                    if self.first_error[name] is None:
-                        self.first_error[name] = time.time()
-
-                    m = MAX_CONTINUOUS_ERROR_TIME
-                    last_error: float = time.time() - cast(
-                        float, self.first_error[name]
-                    )
-                    if not self.error_raised and last_error > m:
-                        ir.async_create_issue(
-                            self.hass,
-                            DOMAIN,
-                            f"{station}_{name}_provides_no_data_{DOMAIN}",
-                            is_fixable=False,
-                            is_persistent=False,
-                            severity=IssueSeverity.ERROR,
-                            translation_key="station_no_data",
-                            translation_placeholders={
-                                "station": station,
-                            },
-                        )
-                        self.error_raised[name] = True
-                else:
-                    if self.error_raised[name]:
-                        ir.async_delete_issue(
-                            self.hass,
-                            DOMAIN,
-                            f"{station}_{name}_provides_no_data_{DOMAIN}",
-                        )
-                    self.first_error[name] = None
-                    self.error_raised[name] = False
-
-        if not data["forecast"]:
-            # Oh no.  The forecast is empty.
-            _LOGGER.warning(
-                "Post code %s provided us with no forecast",
-                self.postcode,
-            )
-            if self.first_error[CONF_POSTCODE] is None:
-                self.first_error[CONF_POSTCODE] = time.time()
-
-            m = MAX_CONTINUOUS_ERROR_TIME
-            last_error: float = time.time() - cast(
-                float, self.first_error[CONF_POSTCODE]
-            )
-            if not self.error_raised and last_error > m:
-                ir.async_create_issue(
-                    self.hass,
-                    DOMAIN,
-                    f"{self.postcode}_provides_no_forecast_{DOMAIN}",
-                    is_fixable=False,
-                    is_persistent=False,
-                    severity=IssueSeverity.ERROR,
-                    translation_key="postcode_no_data",
-                    translation_placeholders={
-                        "postcode": str(self.postcode),
-                    },
-                )
-                self.error_raised[CONF_POSTCODE] = True
-        else:
-            if self.error_raised[CONF_POSTCODE]:
-                ir.async_delete_issue(
-                    self.hass,
-                    DOMAIN,
-                    f"{self.postcode}_provides_no_forecast_{DOMAIN}",
-                )
-            self.first_error[CONF_POSTCODE] = None
-            self.error_raised[CONF_POSTCODE] = False
-
-        newdata = cast(MeteoSwissClientResult, data)
-        newdata[CONF_POSTCODE] = self.postcode
-        newdata[CONF_FORECAST_NAME] = self.forecast_name
-        newdata[CONF_STATION] = self.weather_station
-        newdata[CONF_REAL_TIME_NAME] = self.real_time_weather_station_name
-        newdata[CONF_PRECIPITATION_STATION] = self.precipitation_station
-        newdata[CONF_REAL_TIME_PRECIPITATION_NAME] = (
-            self.real_time_precipitation_station_name
-        )
-        return newdata
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+    # Its stations or postal code may change before it is set up again;
+    # remove the issues it raised, unless another entry uses them.
+    in_use = {
+        issue_id
+        for other in hass.config_entries.async_loaded_entries(DOMAIN)
+        if other.entry_id != entry.entry_id
+        for issue_id in other.runtime_data.issue_ids()
+    }
+    for issue_id in entry.runtime_data.issue_ids() - in_use:
+        ir.async_delete_issue(hass, DOMAIN, issue_id)
+    return True

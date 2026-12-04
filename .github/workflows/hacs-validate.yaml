@@ -3,6 +3,13 @@ name: Validate for HACS
 on:
   push:
   pull_request:
+  schedule:
+    # Daily, to notice new requirements of HACS and hassfest.
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   validate-hassfest:
@@ -10,7 +17,7 @@ jobs:
     runs-on: "ubuntu-latest"
     steps:
         - name: check out
-          uses: "actions/checkout@v2"
+          uses: "actions/checkout@v4"
         - name: hassfest validation
           uses: "home-assistant/actions/hassfest@master"
   hacs:
