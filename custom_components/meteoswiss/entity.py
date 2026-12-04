@@ -13,12 +13,31 @@ MANUFACTURER = "MeteoSwiss"
 WEBSITE = "https://www.meteoswiss.admin.ch"
 
 
+def forecast_identifier(entry_id: str) -> tuple[str, str]:
+    """Return the identifier of the forecast device of an entry."""
+    return (DOMAIN, f"{entry_id}_forecast")
+
+
+def station_identifier(
+    entry_id: str,
+    coordinator: MeteoSwissDataUpdateCoordinator,
+    station_type: StationType,
+) -> tuple[str, str]:
+    """Return the identifier of the device of a station of an entry."""
+    code = (
+        coordinator.precipitation_station
+        if station_type == StationType.PRECIPITATION
+        else coordinator.weather_station
+    )
+    return (DOMAIN, f"{entry_id}_{station_type.value}_{code}")
+
+
 def forecast_device(
     entry_id: str, coordinator: MeteoSwissDataUpdateCoordinator
 ) -> DeviceInfo:
     """Return the device of the forecast for a postal code."""
     return DeviceInfo(
-        identifiers={(DOMAIN, f"{entry_id}_forecast")},
+        identifiers={forecast_identifier(entry_id)},
         name=coordinator.forecast_name,
         manufacturer=MANUFACTURER,
         model="Local forecast",
@@ -43,7 +62,7 @@ def station_device(
         name = coordinator.real_time_weather_station_name
         model = "Weather station"
     return DeviceInfo(
-        identifiers={(DOMAIN, f"{entry_id}_{station_type.value}_{code}")},
+        identifiers={station_identifier(entry_id, coordinator, station_type)},
         name=name,
         manufacturer=MANUFACTURER,
         model=model,
@@ -53,16 +72,22 @@ def station_device(
     )
 
 
-def current_devices(
+def current_identifiers(
     entry_id: str, coordinator: MeteoSwissDataUpdateCoordinator
-) -> list[DeviceInfo]:
-    """Return the devices of the forecast and the configured stations."""
-    devices = [forecast_device(entry_id, coordinator)]
+) -> set[tuple[str, str]]:
+    """Return the identifiers of the forecast and the configured stations.
+
+    Built directly rather than read from DeviceInfo, which Home Assistant
+    2026.12 turned from a dict into a dataclass.
+    """
+    identifiers = {forecast_identifier(entry_id)}
     if coordinator.weather_station:
-        devices.append(station_device(entry_id, coordinator, StationType.WEATHER))
+        identifiers.add(station_identifier(entry_id, coordinator, StationType.WEATHER))
     if coordinator.precipitation_station:
-        devices.append(station_device(entry_id, coordinator, StationType.PRECIPITATION))
-    return devices
+        identifiers.add(
+            station_identifier(entry_id, coordinator, StationType.PRECIPITATION)
+        )
+    return identifiers
 
 
 class MeteoSwissEntity(CoordinatorEntity[MeteoSwissDataUpdateCoordinator]):

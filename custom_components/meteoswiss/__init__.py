@@ -34,7 +34,7 @@ from .coordinator import (
     MeteoSwissConfigEntry,
     MeteoSwissDataUpdateCoordinator,
 )
-from .entity import current_devices
+from .entity import current_identifiers
 
 __all__ = [
     "MeteoSwissClientResult",
@@ -154,11 +154,7 @@ def _remove_stale_devices(
 
     Their entities are removed with them.
     """
-    current = {
-        identifier
-        for device in current_devices(entry.entry_id, coordinator)
-        for identifier in device["identifiers"]
-    }
+    current = current_identifiers(entry.entry_id, coordinator)
     registry = dr.async_get(hass)
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
         if not device.identifiers & current:
