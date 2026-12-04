@@ -156,7 +156,10 @@ this integration from before it had unique IDs.  To update a version
 ![enter image description here](https://github.com/Rudd-O/homeassistant-meteoswiss/raw/master/docs/postalcode.png)
 
 - Finally, you get to select the real-time weather station closest to you
-  (a good guess is provided) and name your location.  You can select no
+  and name your location.  The three stations closest to the location of
+  step 1 come first in each list, with their distance, and the closest one
+  is preselected; the other stations follow by name.  When you reconfigure
+  an entry, the distances are from its current station.  You can select no
   weather station if you so desire — useful if there is no real-time
   weather station near where you live — in which case the real-time sensor
   data is simply not provided as sensors.  You may also select a real-time

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -43,3 +44,33 @@ async def setup_entry(
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     return entry
+
+
+STATION_FIELDS = ("station", "precipitation_station")
+
+
+def station_options(result: dict[str, Any], key: str) -> list[str]:
+    """Return the labels of a station list of a form, in their order."""
+    for field, validator in result["data_schema"].schema.items():
+        if field == key:
+            return list(validator.container)
+    raise KeyError(key)
+
+
+def with_station_labels(
+    result: dict[str, Any], user_input: dict[str, Any]
+) -> dict[str, Any]:
+    """Replace "Name (CODE)" by the label the form shows for that station.
+
+    The closest stations carry their distance in their label.
+    """
+    replaced = dict(user_input)
+    for key in STATION_FIELDS:
+        match = re.search(r"\(([A-Z0-9]+)\)$", str(replaced.get(key) or ""))
+        if match:
+            (replaced[key],) = [
+                label
+                for label in station_options(result, key)
+                if f"({match.group(1)})" in label
+            ]
+    return replaced

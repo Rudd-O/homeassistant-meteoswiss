@@ -12,6 +12,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.meteoswiss.const import DOMAIN
 
 from .conftest import RECORDED_AT, SOLOTHURN_ENTRY_DATA
+from .helpers import with_station_labels
 
 pytestmark = pytest.mark.usefixtures("meteoswiss_api")
 
@@ -34,7 +35,9 @@ async def _run_flow(hass: HomeAssistant, stations: dict[str, str]) -> dict:
         result["flow_id"],
         {"postcode": "4500", "forecast_name": "Solothurn", "update_interval": 5},
     )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], stations)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], with_station_labels(result, stations)
+    )
     await hass.async_block_till_done()
     return result
 

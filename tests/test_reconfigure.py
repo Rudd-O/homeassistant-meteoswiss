@@ -18,7 +18,13 @@ from custom_components.meteoswiss.const import DOMAIN
 from custom_components.meteoswiss.downloads import DATA_DOWNLOADS
 
 from .conftest import RECORDED_AT, SOLOTHURN_ENTRY_DATA, STATION_URL, MeteoSwissAPI
-from .helpers import TRANSLATIONS, assert_errors_translated, setup_entry
+from .helpers import (
+    TRANSLATIONS,
+    assert_errors_translated,
+    setup_entry,
+    station_options,
+    with_station_labels,
+)
 
 ZURICH = {
     "postcode": "8001",
@@ -58,9 +64,10 @@ async def test_current_settings_are_suggested(hass: HomeAssistant) -> None:
     assert _suggested(result) == {
         "postcode": "4500",
         "forecast_name": "Solothurn",
-        "station": "Grenchen (GRE)",
+        # Distances from the current weather station.
+        "station": "Grenchen (GRE), 0 km",
         "real_time_name": "Grenchen",
-        "precipitation_station": "Riedholz / Wallierhof (WHF)",
+        "precipitation_station": "Riedholz / Wallierhof (WHF), 13 km",
         "real_time_precipitation_name": "Riedholz",
     }
 
@@ -72,7 +79,9 @@ async def test_change_location_keeps_entities(hass: HomeAssistant) -> None:
     assert hass.states.get("sensor.grenchen_temperature").state == "-0.2"
 
     result = await _start(hass, entry.entry_id)
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], ZURICH)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], with_station_labels(result, ZURICH)
+    )
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
@@ -144,7 +153,9 @@ async def test_cannot_take_the_settings_of_another_entry(hass: HomeAssistant) ->
         title="Zürich",
     )
     result = await _start(hass, entry.entry_id)
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], ZURICH)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], with_station_labels(result, ZURICH)
+    )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
     assert entry.data == SOLOTHURN_ENTRY_DATA
@@ -219,7 +230,9 @@ async def test_devices_of_old_stations_are_removed(hass: HomeAssistant) -> None:
     entry = await setup_entry(hass)
     assert _device_serials(hass, entry.entry_id) == {"4500", "GRE", "WHF"}
     result = await _start(hass, entry.entry_id)
-    await hass.config_entries.flow.async_configure(result["flow_id"], ZURICH)
+    await hass.config_entries.flow.async_configure(
+        result["flow_id"], with_station_labels(result, ZURICH)
+    )
     await hass.async_block_till_done()
     assert _device_serials(hass, entry.entry_id) == {"8001", "SMA", "WAG"}
     # The entities moved to the new devices and were kept.
@@ -281,3 +294,14 @@ async def test_unexpected_error(hass: HomeAssistant) -> None:
         result = await entry.start_reconfigure_flow(hass)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "unknown"
+
+
+@pytest.mark.usefixtures("meteoswiss_api")
+async def test_stations_closest_to_the_entry_come_first(hass: HomeAssistant) -> None:
+    """Without the setup location, distances are from the current station."""
+    entry = await setup_entry(hass)
+    result = await _start(hass, entry.entry_id)
+    weather = station_options(result, "station")
+    assert weather[1] == "Grenchen (GRE), 0 km"
+    assert _suggested(result)["station"] == "Grenchen (GRE), 0 km"
+    assert all(label.endswith(" km") for label in weather[1:4])

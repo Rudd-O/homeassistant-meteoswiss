@@ -14,7 +14,7 @@ from pytest_homeassistant_custom_component.common import async_fire_time_changed
 from custom_components.meteoswiss.const import DOMAIN
 
 from .conftest import RECORDED_AT
-from .helpers import setup_entry
+from .helpers import setup_entry, with_station_labels
 
 pytestmark = pytest.mark.usefixtures("meteoswiss_api")
 
@@ -80,7 +80,7 @@ async def _reconfigure(hass: HomeAssistant, entry_id: str, **changes: str) -> No
         for field in result["data_schema"].schema
     }
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {**user_input, **changes}
+        result["flow_id"], with_station_labels(result, {**user_input, **changes})
     )
     await hass.async_block_till_done()
     assert result["reason"] == "reconfigure_successful", result.get("errors")

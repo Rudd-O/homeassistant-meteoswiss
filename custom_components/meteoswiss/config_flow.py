@@ -2,16 +2,19 @@
 
 import logging
 import re
+from collections.abc import Mapping
 from typing import Any
 
 import aiohttp
 import voluptuous as vol
 from hamsclientfork import MeteoSwissFormatError, StationType
+from hamsclientfork.client import Station
 from homeassistant import config_entries
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.issue_registry import IssueSeverity
+from homeassistant.util import location
 
 from .const import (
     CONF_FORECAST_NAME,
@@ -54,6 +57,21 @@ _RECONFIGURABLE = (
     CONF_PRECIPITATION_STATION,
     CONF_REAL_TIME_PRECIPITATION_NAME,
 )
+
+
+# The stations listed first, with their distance, in the station lists.
+CLOSEST_STATIONS = 3
+
+
+def _distance_km(near: tuple[float, float], station: Station) -> float | None:
+    """Return the distance of a station in km, or None if it has no position."""
+    try:
+        meters = location.distance(
+            near[0], near[1], float(station["lat"]), float(station["lon"])
+        )
+    except ValueError:
+        return None
+    return None if meters is None else meters / 1000
 
 
 def _label(choices: dict[str, str], code: str | None) -> str:
@@ -317,13 +335,20 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             default_station_name = await downloads.station_name(default_station) or ""
         else:
             default_station_name = ""
-        all_stations = await self._station_choices(downloads, station_type)
+        all_stations = await self._station_choices(downloads, station_type, (lat, lon))
         return default_station, default_station_name, all_stations
 
     async def _station_choices(
-        self, downloads: SharedDownloads, station_type: StationType
+        self,
+        downloads: SharedDownloads,
+        station_type: StationType,
+        near: tuple[float, float],
     ) -> dict[str, str]:
-        """Return the stations of a type, labels to codes; first no station."""
+        """Return the stations of a type, labels to codes.
+
+        First comes the option of no station, then the stations closest to
+        near with their distance, then all others by name.
+        """
         stations = await downloads.stations(station_type)
         none_label = (
             NO_PRECIPITATION_STATION
@@ -331,9 +356,18 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             else NO_STATION
         )
         choices = {none_label: ""}
-        choices.update(
-            {"%s (%s)" % (value["name"], key): key for key, value in stations.items()}
-        )
+        distances = {
+            code: km
+            for code, station in stations.items()
+            if (km := _distance_km(near, station)) is not None
+        }
+        closest = sorted(distances, key=distances.__getitem__)[:CLOSEST_STATIONS]
+        for code in closest:
+            label = "%s (%s), %.0f km" % (stations[code]["name"], code, distances[code])
+            choices[label] = code
+        for code, station in sorted(stations.items(), key=lambda s: s[1]["name"]):
+            if code not in closest:
+                choices["%s (%s)" % (station["name"], code)] = code
         return choices
 
     async def async_step_user_three(
@@ -428,20 +462,12 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                 precipitation_stations,
             )
         else:
-            if default_weather_station:
-                default_station_selection = "%s (%s)" % (
-                    default_weather_station_name,
-                    default_weather_station,
-                )
-            else:
-                default_station_selection = NO_STATION
-            if default_precipitation_station:
-                default_precipitation_station_selection = "%s (%s)" % (
-                    default_precipitation_station_name,
-                    default_precipitation_station,
-                )
-            else:
-                default_precipitation_station_selection = NO_PRECIPITATION_STATION
+            default_station_selection = _label(
+                weather_stations, default_weather_station
+            )
+            default_precipitation_station_selection = _label(
+                precipitation_stations, default_precipitation_station
+            )
             default_weather_station_name = default_weather_station_name or ""
             default_precipitation_station_name = (
                 default_precipitation_station_name or ""
@@ -503,6 +529,20 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             data=data,
         )
 
+    async def _entry_position(
+        self, downloads: SharedDownloads, data: Mapping[str, Any]
+    ) -> tuple[float, float]:
+        """Return where an entry is: at its stations, else at home."""
+        stations = await downloads.stations()
+        for key in (CONF_STATION, CONF_PRECIPITATION_STATION):
+            station = stations.get(data.get(key) or "")
+            if station is not None:
+                try:
+                    return float(station["lat"]), float(station["lon"])
+                except ValueError:
+                    pass
+        return self.hass.config.latitude, self.hass.config.longitude
+
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
@@ -513,11 +553,12 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         entry = self._get_reconfigure_entry()
         downloads = async_get_downloads(self.hass)
         try:
+            near = await self._entry_position(downloads, entry.data)
             weather_stations = await self._station_choices(
-                downloads, StationType.WEATHER
+                downloads, StationType.WEATHER, near
             )
             precipitation_stations = await self._station_choices(
-                downloads, StationType.PRECIPITATION
+                downloads, StationType.PRECIPITATION, near
             )
         except (aiohttp.ClientError, TimeoutError) as exc:
             _LOGGER.warning("Cannot download the MeteoSwiss station list: %s", exc)

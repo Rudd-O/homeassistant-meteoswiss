@@ -21,7 +21,12 @@ from .conftest import (
     MeteoSwissAPI,
     fixture_bytes,
 )
-from .helpers import TRANSLATIONS, assert_errors_translated
+from .helpers import (
+    TRANSLATIONS,
+    assert_errors_translated,
+    station_options,
+    with_station_labels,
+)
 
 pytestmark = pytest.mark.usefixtures("meteoswiss_api")
 
@@ -60,18 +65,23 @@ async def test_full_flow(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user_three"
     # Closest stations are preselected.
-    assert _default(result, "station") == "Grenchen (GRE)"
+    assert _default(result, "station") == "Grenchen (GRE), 9 km"
     assert _default(result, "real_time_name") == "Grenchen"
-    assert _default(result, "precipitation_station") == "Riedholz / Wallierhof (WHF)"
+    assert (
+        _default(result, "precipitation_station") == "Riedholz / Wallierhof (WHF), 4 km"
+    )
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {
-            "station": "Grenchen (GRE)",
-            "real_time_name": "Grenchen",
-            "precipitation_station": "Riedholz / Wallierhof (WHF)",
-            "real_time_precipitation_name": "Riedholz",
-        },
+        with_station_labels(
+            result,
+            {
+                "station": "Grenchen (GRE)",
+                "real_time_name": "Grenchen",
+                "precipitation_station": "Riedholz / Wallierhof (WHF)",
+                "real_time_precipitation_name": "Riedholz",
+            },
+        ),
     )
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -99,8 +109,8 @@ async def test_closest_stations_are_proposed(
         {"postcode": str(plz), "forecast_name": location, "update_interval": 5},
     )
     assert result["step_id"] == "user_three"
-    assert _default(result, "station").endswith(f"({station})")
-    assert _default(result, "precipitation_station").endswith(f"({rain})")
+    assert f"({station})," in _default(result, "station")
+    assert f"({rain})," in _default(result, "precipitation_station")
 
 
 async def test_invalid_postcode(hass: HomeAssistant) -> None:
@@ -184,12 +194,15 @@ async def test_precipitation_station_without_weather_station(
     result = await _to_station_step(hass)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {
-            "station": "No real-time weather station",
-            "real_time_name": "",
-            "precipitation_station": selection,
-            "real_time_precipitation_name": "Rain",
-        },
+        with_station_labels(
+            result,
+            {
+                "station": "No real-time weather station",
+                "real_time_name": "",
+                "precipitation_station": selection,
+                "real_time_precipitation_name": "Rain",
+            },
+        ),
     )
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -207,12 +220,15 @@ async def test_five_letter_precipitation_station(hass: HomeAssistant) -> None:
     result = await _to_station_step(hass)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {
-            "station": "Grenchen (GRE)",
-            "real_time_name": "Grenchen",
-            "precipitation_station": "Stetten (AGSTE)",
-            "real_time_precipitation_name": "Stetten",
-        },
+        with_station_labels(
+            result,
+            {
+                "station": "Grenchen (GRE)",
+                "real_time_name": "Grenchen",
+                "precipitation_station": "Stetten (AGSTE)",
+                "real_time_precipitation_name": "Stetten",
+            },
+        ),
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["precipitation_station"] == "AGSTE"
@@ -253,8 +269,10 @@ async def test_station_lists_offer_matching_none_option(hass: HomeAssistant) -> 
     rain = result["data_schema"].schema[schema["precipitation_station"]].container
     assert weather[0] == "No real-time weather station"
     assert rain[0] == "No real-time precipitation station"
-    assert "Grenchen (GRE)" in weather and "Grenchen (GRE)" not in rain
-    assert "Stetten (AGSTE)" in rain and "Stetten (AGSTE)" not in weather
+    assert any("(GRE)" in label for label in weather)
+    assert not any("(GRE)" in label for label in rain)
+    assert any("(AGSTE)" in label for label in rain)
+    assert not any("(AGSTE)" in label for label in weather)
 
 
 async def test_station_list_unreachable(
@@ -348,3 +366,26 @@ async def test_unexpected_error(
     english = json.loads((TRANSLATIONS / "en.json").read_text())
     assert "unknown" in english["config"]["abort"]
     assert "Unexpected error while reading the station list" in caplog.text
+
+
+async def test_closest_stations_come_first(hass: HomeAssistant) -> None:
+    """After "no station", the three closest stations with their distance."""
+    result = await _to_station_step(hass)
+    for key in ("station", "precipitation_station"):
+        labels = station_options(result, key)
+        closest = labels[1:4]
+        distances = [
+            int(label.rsplit(", ", 1)[1].removesuffix(" km")) for label in closest
+        ]
+        assert distances == sorted(distances), key
+        # The closest is preselected.
+        assert _default(result, key) == closest[0]
+        # The others follow by name, without distance.
+        others = labels[4:]
+        assert not any(label.endswith(" km") for label in others)
+        assert others == sorted(others)
+    assert station_options(result, "station")[1:4] == [
+        "Grenchen (GRE), 9 km",
+        "Koppigen (KOP), 11 km",
+        "Wynau (WYN), 20 km",
+    ]
