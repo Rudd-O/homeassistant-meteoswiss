@@ -1,2 +1,6 @@
 line-length = 88
-select = ["F", "E", "W", "I001"]
+target-version = "py313"
+
+[lint]
+select = ["F", "E", "W", "I"]
+

@@ -6,21 +6,24 @@
         },
         "station_no_data": {
             "title": "MeteoSwiss-Wetterstation scheint nicht mehr verfügbar zu sein",
-            "description": "Die Echtzeit-Wetterstation, die MeteoSwiss verwendet ({station}), liefert keine Daten mehr.\n\nAktuell besteht die einzige Lösung darin, die MeteoSwiss-Integration zu entfernen und wieder hinzuzufügen und dabei eine neue Echtzeit-Wetterstation auszuwählen.\n\nBis diese Reparatur durchgeführt wurde, werden alle Echtzeit-Wettersensoren und -berichte dieser Station als nicht verfügbar angezeigt."
+            "description": "Die Echtzeit-Wetterstation, die MeteoSwiss verwendet ({station}), liefert keine Daten mehr.\n\nÖffne zur Behebung die MeteoSwiss-Integration, wähle im Menü des Eintrags **Neu konfigurieren** und eine andere Echtzeit-Station. Die Sensoren behalten ihre Entity-IDs.\n\nBis diese Reparatur durchgeführt wurde, werden alle Echtzeit-Wettersensoren und -berichte dieser Station als nicht verfügbar angezeigt."
         },
         "postcode_no_data": {
             "title": "MeteoSwiss scheint keine Prognosen für diese Postleitzahl bereitzustellen",
-            "description": "Für die Postleitzahl {postcode} scheint keine Prognose verfügbar zu sein.\n\nAktuell besteht die einzige Lösung darin, die MeteoSwiss-Integration zu entfernen und wieder hinzuzufügen und dabei eine neue Postleitzahl auszuwählen.\n\nBis diese Reparatur durchgeführt wurde, wird die Prognose als nicht verfügbar angezeigt."
+            "description": "Für die Postleitzahl {postcode} scheint keine Prognose verfügbar zu sein.\n\nÖffne zur Behebung die MeteoSwiss-Integration, wähle im Menü des Eintrags **Neu konfigurieren** und gib eine andere Postleitzahl ein. Die Wetter-Entity behält ihre Entity-ID.\n\nBis diese Reparatur durchgeführt wurde, wird die Prognose als nicht verfügbar angezeigt."
         },
         "improperly_configured": {
             "title": "MeteoSwiss-Integration ist nicht korrekt konfiguriert",
-            "description": "Die MeteoSwiss-Integration mit der Eintrags-ID {entry_id} ist nicht korrekt konfiguriert.\n\nBitte entferne deinen Konfigurationseintrag und erstelle ihn erneut."
+            "description": "Die MeteoSwiss-Integration mit der Eintrags-ID {entry_id} ist nicht korrekt konfiguriert: Sie hat keinen Namen.\n\nÖffne zur Behebung die MeteoSwiss-Integration, wähle im Menü des Eintrags **Neu konfigurieren** und gib einen Namen für die Prognose ein."
         }
     },
     "config": {
         "abort": {
             "already_configured": "Bereits konfiguriert",
-            "unknown": "Unbekannter Fehler: Bitte versuche es später erneut"
+            "unknown": "Unbekannter Fehler: Bitte versuche es später erneut",
+            "cannot_connect": "Verbindung zu MeteoSchweiz fehlgeschlagen; bitte versuche es später erneut",
+            "reconfigure_successful": "Die Einstellungen wurden geändert",
+            "invalid_data": "MeteoSchweiz hat das Format seiner Daten geändert, und diese Version der Integration kann sie nicht lesen; bitte suche nach einem Update der Integration"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap konnte die Adresse für deinen Standort nicht bestimmen; bitte gib die Informationen manuell ein",
@@ -31,7 +34,7 @@
             "invalid_postcode": "Postleitzahl ist ungültig; diese Integration funktioniert nur mit Schweizer Postleitzahlen",
             "forecast_name_empty": "Der Prognose-Name darf nicht leer sein",
             "empty_name": "Der Anzeigename ist leer",
-            "update_interval_too_low": "Das Aktualisierungsintervall ist zu niedrig; es muss mindestens 1 Minute betragen"
+            "update_interval_too_low": "Das Aktualisierungsintervall ist zu kurz; es muss mindestens 5 Minuten betragen"
         },
         "step": {
             "user": {
@@ -60,7 +63,83 @@
                 },
                 "description": "Die Echtzeit-Wetter- und Niederschlagsstationen werden verwendet, um das aktuelle Wetter und den Niederschlag der Station abzurufen und als Sensoren bereitzustellen. Die Auswahl der ersten Option in der Liste deaktiviert die Echtzeit-Wettersensoren.\n\nWenn eine Wetterstation ausgewählt ist, wird das Feld für die Echtzeit-Entity-Namen verwendet, um die Echtzeit-(Sensor)-Entities zu benennen. Wenn keine Station ausgewählt ist, wird das Feld ignoriert.\n\nUnter {station_url} findest du die verfügbaren Echtzeitstationen.",
                 "title": "Echtzeit-Wetter- und Niederschlagsstationen"
+            },
+            "reconfigure": {
+                "title": "MeteoSchweiz-Einstellungen ändern",
+                "description": "Ändere die Postleitzahl der Prognose, die Echtzeit-Stationen und ihre Namen. Die Entities und ihre IDs bleiben erhalten.\n\nMit der ersten Option einer Stationsliste werden die Sensoren dieser Station entfernt.\n\n{station_url} listet die verfügbaren Echtzeit-Stationen auf.",
+                "data": {
+                    "postcode": "Postleitzahl",
+                    "forecast_name": "Name des Prognose-(Wetter)-Entities",
+                    "station": "Echtzeit-Wetterstation",
+                    "real_time_name": "Echtzeit-Wetter-Entity-Namen",
+                    "precipitation_station": "Echtzeit-Niederschlagsstation",
+                    "real_time_precipitation_name": "Echtzeit-Niederschlags-Entity-Namen"
+                }
             }
+        }
+    },
+    "exceptions": {
+        "improperly_configured": {
+            "message": "Der Konfigurationseintrag {entry_id} hat keinen Namen; konfiguriere ihn neu und gib einen Namen für die Prognose ein"
+        },
+        "update_failed": {
+            "message": "Fehler beim Abrufen der Daten von MeteoSchweiz: {error}"
+        }
+    },
+    "entity": {
+        "sensor": {
+            "temperature": {
+                "name": "Temperatur"
+            },
+            "rain_10min": {
+                "name": "Niederschlag 10 Minuten"
+            },
+            "sunshine_10min": {
+                "name": "Sonnenschein 10 Minuten"
+            },
+            "irradiance": {
+                "name": "Globalstrahlung"
+            },
+            "humidity": {
+                "name": "Luftfeuchtigkeit"
+            },
+            "dew_point": {
+                "name": "Taupunkt"
+            },
+            "wind_direction": {
+                "name": "Windrichtung"
+            },
+            "wind_speed": {
+                "name": "Windgeschwindigkeit"
+            },
+            "wind_gust": {
+                "name": "Böenspitze"
+            },
+            "pressure": {
+                "name": "Luftdruck"
+            },
+            "pressure_qff": {
+                "name": "Luftdruck QFF"
+            },
+            "pressure_qnh": {
+                "name": "Luftdruck QNH"
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "MeteoSwiss-Optionen",
+                "description": "Wie oft die Prognose und die Messwerte heruntergeladen werden, und wie alt ein Messwert sein darf, bevor die Sensoren ihn als nicht verfügbar anzeigen (zum Beispiel, wenn eine Station keine Daten mehr meldet).",
+                "data": {
+                    "update_interval": "Aktualisierungsintervall (Minuten)",
+                    "max_age": "Höchstalter der Messwerte (Minuten)"
+                }
+            }
+        },
+        "error": {
+            "update_interval_too_low": "Das Aktualisierungsintervall ist zu kurz; es muss mindestens 5 Minuten betragen",
+            "max_age_out_of_range": "Das Höchstalter muss zwischen {min_max_age} und {max_max_age} Minuten liegen"
         }
     }
 }

@@ -2,36 +2,39 @@
     "issues": {
         "deprecated_yaml": {
             "title": "La configurazione YAML di MeteoSvizzera viene rimossa",
-            "description": "La configurazione di MeteoSvizzera utilizzando YAML viene rimossa.\\n\\nLa tua configurazione YAML esistente è stata importata automaticamente nel pannello di controllo.\\n\\nRimuovi la configurazione svizzera di Meteo dal tuo file configuration.yaml e riavvia Home Assistant per risolvere questo problema."
+            "description": "La configurazione di MeteoSvizzera utilizzando YAML viene rimossa.\n\nLa tua configurazione YAML esistente è stata importata automaticamente nel pannello di controllo.\n\nRimuovi la configurazione svizzera di Meteo dal tuo file configuration.yaml e riavvia Home Assistant per risolvere questo problema."
         },
         "station_no_data": {
             "title": "La stazione meteorologica di MeteoSvizzera sembra essere andata perduta",
-            "description": "La stazione meteorologica di MeteoSvizzera utilizzando ({station}) non offre più dati.\\n\\nAttualmente, l'unico riparazione possibile prevede la rimozione e la riacquisizione dell'integrazione di MeteoSvizzera, selezionando una nuova stazione meteorologica in tempo reale.\\n\\nFino a che questa riparazione non sia effettuata, tutti i sensori e le relazioni meteorologici in tempo reale provenienti da questa stazione mostreranno come indisponibili."
+            "description": "La stazione meteorologica in tempo reale usata da MeteoSvizzera ({station}) non offre più dati.\n\nPer risolvere, apri l'integrazione MeteoSvizzera, scegli **Riconfigura** nel menu della voce e seleziona un'altra stazione in tempo reale. I sensori mantengono i loro ID entità.\n\nFinché questa riparazione non sarà effettuata, tutti i sensori e i rapporti meteorologici in tempo reale di questa stazione risulteranno non disponibili."
         },
         "postcode_no_data": {
             "title": "MeteoSvizzera sembra non fornire previsioni per il codice di avviamento",
-            "description": "Il codice di avviamento {postcode} sembra non avere alcuna previsione disponibile.\n\nAttualmente, l'unica correzione possibile consiste nell'eliminare e riacquisire l'integrazione MeteoSvizzera, selezionando un nuovo codice di avviamento.\n\nFinché questa correzione non è stata eseguita, la previsione mostrerà come indisponibile."
+            "description": "Il codice postale {postcode} sembra non avere alcuna previsione disponibile.\n\nPer risolvere, apri l'integrazione MeteoSvizzera, scegli **Riconfigura** nel menu della voce e inserisci un altro codice postale. L'entità meteo mantiene il suo ID.\n\nFinché questa correzione non sarà eseguita, la previsione risulterà non disponibile."
         },
         "improperly_configured": {
             "title": "L'integrazione di MeteoSvizzera non è configurata correttamente",
-            "description": "L'integrazione di MeteoSvizzera con ID di inserimento {entry_id} non è configurata correttamente.\\n\\nPer favore, rimuovi il tuo entry di configurazione e ricrearlo."
+            "description": "L'integrazione MeteoSvizzera con ID voce {entry_id} non è configurata correttamente: non ha un nome.\n\nPer risolvere, apri l'integrazione MeteoSvizzera, scegli **Riconfigura** nel menu della voce e inserisci un nome per la previsione."
         }
     },
     "config": {
         "abort": {
             "already_configured": "Già configurato",
-            "unknown": "Errore sconosciuto: per favore riprova più tardi"
+            "unknown": "Errore sconosciuto: per favore riprova più tardi",
+            "cannot_connect": "Impossibile connettersi a MeteoSvizzera; per favore riprova più tardi",
+            "reconfigure_successful": "Le impostazioni sono state modificate",
+            "invalid_data": "MeteoSvizzera ha cambiato il formato dei suoi dati e questa versione dell'integrazione non può leggerli; cerca un aggiornamento dell'integrazione"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap rifiuta di indovinare l'indirizzo della tua posizione; per favore inserisci le informazioni manualmente",
             "cannot_query_postcode": "OpenStreetMap rifiuta di indovinare il codice postale della tua posizione; per favore inserisci le informazioni manualmente",
-            "lat": "La longitudine fornita non cade tra -90 e 90 gradi",
+            "lat": "La latitudine fornita non cade tra -90 e 90 gradi",
             "lon": "La longitudine fornita non cade tra -180 e 180 gradi",
             "invalid_station_name": "Il nome della stazione è invalido; per favore controlla {station_url} per la lista delle stazioni",
             "invalid_postcode": "Il codice postale è invalido; questa integrazione funziona solo con i codici postali svizzeri",
             "forecast_name_empty": "Il nome del preavviso non può essere vuoto",
             "empty_name": "Il nome da visualizzare è vuoto",
-            "update_interval_too_low": "L'intervallo di aggiornamento è troppo basso; deve essere almeno 1 minuto"
+            "update_interval_too_low": "L'intervallo di aggiornamento è troppo breve; deve essere di almeno 5 minuti"
         },
         "step": {
             "user": {
@@ -58,9 +61,85 @@
                     "precipitation_station": "Stazione di precipitazioni in tempo reale",
                     "real_time_precipitation_name": "Nomi di entità di precipitazioni in tempo reale"
                 },
-                "description": "La stazione meteorologica in tempo reale viene utilizzata per cercare il meteo attuale alla stazione e fornire loro come sensori. Selezionando la prima opzione della lista, si disattiva i sensori di meteo in tempo reale.\\n\\nSe una stazione meteorologica è selezionata, il campo dei nomi delle entità in tempo reale viene utilizzato per denominare le entità in tempo reale (sensori). Se nessuna stazione è scelta, si ignora il campo dei nomi delle entità in tempo reale.\\n\\n{station_url} elenca le stazioni meteorologiche in tempo reale disponibili.",
+                "description": "La stazione meteorologica in tempo reale viene utilizzata per cercare il meteo attuale alla stazione e fornire loro come sensori. Selezionando la prima opzione della lista, si disattiva i sensori di meteo in tempo reale.\n\nSe una stazione meteorologica è selezionata, il campo dei nomi delle entità in tempo reale viene utilizzato per denominare le entità in tempo reale (sensori). Se nessuna stazione è scelta, si ignora il campo dei nomi delle entità in tempo reale.\n\n{station_url} elenca le stazioni meteorologiche in tempo reale disponibili.",
                 "title": "Meteo in tempo reale"
+            },
+            "reconfigure": {
+                "title": "Modifica le impostazioni di MeteoSvizzera",
+                "description": "Modifica il codice postale delle previsioni, le stazioni in tempo reale e i loro nomi. Le entità e i loro ID vengono mantenuti.\n\nLa prima opzione di un elenco di stazioni rimuove i sensori di quella stazione.\n\n{station_url} elenca le stazioni in tempo reale disponibili.",
+                "data": {
+                    "postcode": "Codice postale",
+                    "forecast_name": "Nome dell'entità del preavviso (meteorologico)",
+                    "station": "Stazione meteo in tempo reale",
+                    "real_time_name": "Nomi di entità meteo in tempo reale",
+                    "precipitation_station": "Stazione di precipitazioni in tempo reale",
+                    "real_time_precipitation_name": "Nomi di entità di precipitazioni in tempo reale"
+                }
             }
+        }
+    },
+    "exceptions": {
+        "improperly_configured": {
+            "message": "La voce di configurazione {entry_id} non ha un nome; riconfigurala e inserisci un nome per la previsione"
+        },
+        "update_failed": {
+            "message": "Errore durante il recupero dei dati da MeteoSvizzera: {error}"
+        }
+    },
+    "entity": {
+        "sensor": {
+            "temperature": {
+                "name": "temperatura"
+            },
+            "rain_10min": {
+                "name": "pioggia in 10 minuti"
+            },
+            "sunshine_10min": {
+                "name": "soleggiamento in 10 minuti"
+            },
+            "irradiance": {
+                "name": "radiazione globale"
+            },
+            "humidity": {
+                "name": "umidità"
+            },
+            "dew_point": {
+                "name": "punto di rugiada"
+            },
+            "wind_direction": {
+                "name": "direzione del vento"
+            },
+            "wind_speed": {
+                "name": "velocità del vento"
+            },
+            "wind_gust": {
+                "name": "raffica massima"
+            },
+            "pressure": {
+                "name": "pressione"
+            },
+            "pressure_qff": {
+                "name": "pressione QFF"
+            },
+            "pressure_qnh": {
+                "name": "pressione QNH"
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Opzioni MeteoSwiss",
+                "description": "Con quale frequenza vengono scaricate le previsioni e le misurazioni, e quanto può essere vecchia una misurazione prima che i sensori la mostrino come non disponibile (per esempio quando una stazione smette di trasmettere).",
+                "data": {
+                    "update_interval": "Intervallo di aggiornamento (minuti)",
+                    "max_age": "Età massima delle misurazioni (minuti)"
+                }
+            }
+        },
+        "error": {
+            "update_interval_too_low": "L'intervallo di aggiornamento è troppo breve; deve essere di almeno 5 minuti",
+            "max_age_out_of_range": "L'età massima deve essere compresa tra {min_max_age} e {max_max_age} minuti"
         }
     }
 }

@@ -1,5 +1,6 @@
 {
   "name": "MeteoSwiss (forked)",
   "render_readme": true,
-  "country": "CH"
+  "country": "CH",
+  "homeassistant": "2026.7.0"
 }
