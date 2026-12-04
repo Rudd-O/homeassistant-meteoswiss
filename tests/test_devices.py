@@ -70,3 +70,15 @@ async def test_entity_names_are_translated(
     assert hass.states.get("weather.solothurn").attributes["friendly_name"] == (
         "Solothurn"
     )
+
+
+@pytest.mark.usefixtures("meteoswiss_api")
+async def test_current_identifiers_match_the_devices(hass: HomeAssistant) -> None:
+    """Stale devices are found by identifiers built without reading DeviceInfo."""
+    from custom_components.meteoswiss.entity import current_identifiers
+
+    entry = await setup_entry(hass)
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    registered = {i for device in devices for i in device.identifiers}
+    assert registered == current_identifiers(entry.entry_id, entry.runtime_data)
+    assert len(devices) == 3

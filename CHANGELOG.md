@@ -47,3 +47,5 @@ history.  Requires hamsclientfork 0.3.0, which Home Assistant installs.
   Norwegian.
 - `async_timeout`, no longer installed with Home Assistant, is replaced
   by `asyncio.timeout`.
+- Home Assistant 2026.12 warned that the integration reads device infos
+  as dicts, which stops working in 2027.12; it no longer reads them.
