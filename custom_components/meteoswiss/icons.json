@@ -1,0 +1,42 @@
+{
+  "entity": {
+    "sensor": {
+      "temperature": {
+        "default": "mdi:thermometer"
+      },
+      "rain_10min": {
+        "default": "mdi:water"
+      },
+      "sunshine_10min": {
+        "default": "mdi:weather-sunny"
+      },
+      "irradiance": {
+        "default": "mdi:weather-sunny"
+      },
+      "humidity": {
+        "default": "mdi:water-percent"
+      },
+      "dew_point": {
+        "default": "mdi:weather-fog"
+      },
+      "wind_direction": {
+        "default": "mdi:compass-rose"
+      },
+      "wind_speed": {
+        "default": "mdi:weather-windy"
+      },
+      "wind_gust": {
+        "default": "mdi:weather-windy"
+      },
+      "pressure": {
+        "default": "mdi:gauge"
+      },
+      "pressure_qff": {
+        "default": "mdi:gauge"
+      },
+      "pressure_qnh": {
+        "default": "mdi:gauge"
+      }
+    }
+  }
+}

@@ -6,32 +6,35 @@
         },
         "station_no_data": {
             "title": "Værstatonen for MeteoSveits ser ut til å være gått",
-            "description": "Den sanntids værstasjonen MeteoSveits bruker ({station}) skiller ikke lenger ut data.\n\nFor tiden er det bare mulig å løse dette ved å fjerne og gjeninnføre MeteoSveits-integreringen, velge en ny sanntids værstasjon.\n\nIndtil dette løses, vil alle sanntids- og sensorenheter og rapporter som kommer fra denne stasjonen vises som uoppløselige."
+            "description": "Sanntidsværstasjonen MeteoSveits bruker ({station}) leverer ikke lenger data.\n\nFor å rette dette, åpne MeteoSveits-integrasjonen, velg **Rekonfigurer** i menyen til oppføringen og velg en annen sanntidsstasjon. Sensorene beholder entitets-ID-ene sine.\n\nInntil dette er rettet, vises alle sanntidssensorer og rapporter fra denne stasjonen som utilgjengelige."
         },
         "postcode_no_data": {
             "title": "MeteoSveits viser ikke noen forutseigelser for postnummer",
-            "description": "Postnummer {postcode} ser ut til å ha ingen forutseigelser tilgjengelig.\n\nNåværende, den eneste reparasjon mulig består i å fjerne og gjeninnstille integreringen MeteoSveits, velge et nytt postnummer.\n\nInntil denne reparasjon er gjennomført, vil forutseigelser vise seg som uaktuell."
+            "description": "Postnummer {postcode} ser ikke ut til å ha noe værvarsel tilgjengelig.\n\nFor å rette dette, åpne MeteoSveits-integrasjonen, velg **Rekonfigurer** i menyen til oppføringen og skriv inn et annet postnummer. Værentiteten beholder entitets-ID-en sin.\n\nInntil dette er rettet, vises værvarselet som utilgjengelig."
         },
         "improperly_configured": {
             "title": "Integrasjonsfellet for MeteoSveits er ikke konfigurert korrekt",
-            "description": "MeteoSveits-integreringen med entry ID {entry_id} er ikke konfigurert korrekt.\n\nVennligst fjern din konfigurasjon og skap den på nytt."
+            "description": "MeteoSveits-integrasjonen med oppførings-ID {entry_id} er ikke riktig konfigurert: den har ikke noe navn.\n\nFor å rette dette, åpne MeteoSveits-integrasjonen, velg **Rekonfigurer** i menyen til oppføringen og skriv inn et navn for værvarselet."
         }
     },
     "config": {
         "abort": {
             "already_configured": "Byen er allerede konfigurert",
-            "unknown": "Ukjent feil: prøv på nytt senere"
+            "unknown": "Ukjent feil: prøv på nytt senere",
+            "cannot_connect": "Kunne ikke koble til MeteoSveits; prøv på nytt senere",
+            "reconfigure_successful": "Innstillingene ble endret",
+            "invalid_data": "MeteoSveits har endret formatet på dataene sine, og denne versjonen av integrasjonen kan ikke lese dem; se etter en oppdatering av integrasjonen"
         },
         "error": {
             "cannot_query_address": "OpenStreetMap ne ønsket å gueß adresse for din lokasjon; skriv inn informasjonen selv",
             "cannot_query_postcode": "OpenStreetMap ne ønsket å gueß postnummer for din lokasjon; skriv inn informasjonen selv",
-            "lat": "Høyden er utenfor grensene -90 til 90 grader",
-            "lon": "Breddelsen er utenfor grensene -180 til 180 grader",
+            "lat": "Breddegraden er utenfor grensene -90 til 90 grader",
+            "lon": "Lengdegraden er utenfor grensene -180 til 180 grader",
             "invalid_station_name": "Stasjonsnavnet er ugyldig; vennligst sjekk {station_url} for stasjonsliste",
             "invalid_postcode": "Postnummeret er ugyldig. Denne integrasjonen fungerer bare med Sveits' postnummer",
             "forecast_name_empty": "Været navn kan ikke være tomt",
             "empty_name": "Visningsnavnet er tomt",
-            "update_interval_too_low": "Oppdateringsintervall er for lavt.  Må være minimum 1 minut"
+            "update_interval_too_low": "Oppdateringsintervallet er for lavt; det må være minst 5 minutter"
         },
         "step": {
             "user": {
@@ -58,9 +61,85 @@
                     "precipitation_station": "Sanntids-nedbørstasjon",
                     "real_time_precipitation_name": "Navn på sanntids- og nedbørs-entiteter"
                 },
-                "description": "Sanntids værstatonen brukes til å lete opp aktuell været ved stasjonen og å gi disse som sensorer. Hvis du velger første alternativ i listen, deaktiverer dette sanntids- og sensorenheter.\\n\\nHvis en værstasjon blir valgt, brukes feltet for navn på sanntids- og sensorenheter til å navngi sanntids- (sensore) enheter. Hvis ingen stasjon blir valgt, ignoreres feltet for navn på sanntids- og sensorenheter.\\n\\n{station_url} viser listen over tillgjengelige sanntids værstationer.",
+                "description": "Sanntids værstatonen brukes til å lete opp aktuell været ved stasjonen og å gi disse som sensorer. Hvis du velger første alternativ i listen, deaktiverer dette sanntids- og sensorenheter.\n\nHvis en værstasjon blir valgt, brukes feltet for navn på sanntids- og sensorenheter til å navngi sanntids- (sensore) enheter. Hvis ingen stasjon blir valgt, ignoreres feltet for navn på sanntids- og sensorenheter.\n\n{station_url} viser listen over tillgjengelige sanntids værstationer.",
                 "title": "Sanntidsvær"
+            },
+            "reconfigure": {
+                "title": "Endre MeteoSveits-innstillinger",
+                "description": "Endre postnummeret for værvarselet, sanntidsstasjonene og navnene deres. Entitetene og ID-ene deres beholdes.\n\nDet første valget i en stasjonsliste fjerner sensorene til den stasjonen.\n\n{station_url} viser de tilgjengelige sanntidsstasjonene.",
+                "data": {
+                    "postcode": "Postnummer",
+                    "forecast_name": "Været navn (vær) enhetsnavn",
+                    "station": "Sanntidsværstasjon",
+                    "real_time_name": "Navn på sanntids- og vær-entiteter",
+                    "precipitation_station": "Sanntids-nedbørstasjon",
+                    "real_time_precipitation_name": "Navn på sanntids- og nedbørs-entiteter"
+                }
             }
+        }
+    },
+    "exceptions": {
+        "improperly_configured": {
+            "message": "Konfigurasjonsoppføringen {entry_id} har ikke noe navn; rekonfigurer den og skriv inn et navn for værvarselet"
+        },
+        "update_failed": {
+            "message": "Feil ved henting av data fra MeteoSveits: {error}"
+        }
+    },
+    "entity": {
+        "sensor": {
+            "temperature": {
+                "name": "temperatur"
+            },
+            "rain_10min": {
+                "name": "nedbør 10 minutter"
+            },
+            "sunshine_10min": {
+                "name": "solskinn 10 minutter"
+            },
+            "irradiance": {
+                "name": "solinnstråling"
+            },
+            "humidity": {
+                "name": "luftfuktighet"
+            },
+            "dew_point": {
+                "name": "duggpunkt"
+            },
+            "wind_direction": {
+                "name": "vindretning"
+            },
+            "wind_speed": {
+                "name": "vindhastighet"
+            },
+            "wind_gust": {
+                "name": "maks vindkast"
+            },
+            "pressure": {
+                "name": "lufttrykk"
+            },
+            "pressure_qff": {
+                "name": "lufttrykk QFF"
+            },
+            "pressure_qnh": {
+                "name": "lufttrykk QNH"
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "MeteoSwiss-alternativer",
+                "description": "Hvor ofte værvarselet og målingene lastes ned, og hvor gammel en måling kan være før sensorene viser den som utilgjengelig (for eksempel når en stasjon slutter å rapportere).",
+                "data": {
+                    "update_interval": "Oppdateringsintervall (minutter)",
+                    "max_age": "Maksimal alder på målinger (minutter)"
+                }
+            }
+        },
+        "error": {
+            "update_interval_too_low": "Oppdateringsintervallet er for lavt; det må være minst 5 minutter",
+            "max_age_out_of_range": "Maksimal alder må være mellom {min_max_age} og {max_max_age} minutter"
         }
     }
 }
