@@ -15,7 +15,7 @@
     ],
     "quality_scale": "silver",
     "requirements": [
-        "hamsclientfork==0.3.0"
+        "hamsclientfork==0.4.0"
     ],
     "version": "1.5.0"
 }

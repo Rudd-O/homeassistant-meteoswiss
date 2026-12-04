@@ -97,3 +97,12 @@ async def test_setup_flow_and_entities(hass: HomeAssistant, location: str) -> No
         return_response=True,
     )
     assert len(response["weather.live"]["forecast"]) >= 5  # type: ignore[index,arg-type]
+    response = await hass.services.async_call(
+        WEATHER_DOMAIN,
+        SERVICE_GET_FORECASTS,
+        {"entity_id": "weather.live", "type": "hourly"},
+        blocking=True,
+        return_response=True,
+    )
+    hourly = response["weather.live"]["forecast"]  # type: ignore[index]
+    assert sum(1 for h in hourly if h.get("condition")) >= 6 * 24  # type: ignore[union-attr]

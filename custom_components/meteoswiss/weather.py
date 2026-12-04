@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import bisect
+import datetime
 import logging
+from typing import Any, cast
 
-from hamsclientfork.client import CurrentCondition
+from hamsclientfork.aio import parse_hourly_conditions
+from hamsclientfork.client import CurrentCondition, HourlyCondition
 from homeassistant.components.weather import (
     ATTR_FORECAST_CONDITION,
     ATTR_FORECAST_NATIVE_PRECIPITATION,
     ATTR_FORECAST_NATIVE_TEMP,
     ATTR_FORECAST_NATIVE_TEMP_LOW,
+    ATTR_FORECAST_PRECIPITATION_PROBABILITY,
     ATTR_FORECAST_TIME,
     Forecast,
     WeatherEntity,
@@ -38,7 +43,10 @@ from .coordinator import (
     MeteoSwissConfigEntry,
     MeteoSwissDataUpdateCoordinator,
 )
+from .downloads import async_get_downloads
 from .entity import MeteoSwissEntity, forecast_device
+
+THREE_HOURS = datetime.timedelta(hours=3)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -68,6 +76,27 @@ def condition_name_to_first_value(
             return float(value)  # type:ignore[arg-type]
     _LOGGER.debug("No station reported %s: %s", name, condition)
     return None
+
+
+def _hourly_condition(
+    conditions: list[HourlyCondition], time: datetime.datetime
+) -> Forecast:
+    """Return condition and probability of precipitation of the hour at time."""
+    index = bisect.bisect_right([c["time"] for c in conditions], time) - 1
+    if index < 0 or time - conditions[index]["time"] >= THREE_HOURS:
+        return {}  # type: ignore[typeddict-item]
+    condition = conditions[index]
+    hour: dict[str, Any] = {
+        ATTR_FORECAST_CONDITION: str(
+            CODE_TO_CONDITION_MAP.get(condition["icon"], ("", None))[0]
+        )
+        or None,
+    }
+    if condition["precipitationProbability"] is not None:
+        hour[ATTR_FORECAST_PRECIPITATION_PROBABILITY] = condition[
+            "precipitationProbability"
+        ]
+    return cast(Forecast, hour)
 
 
 class MeteoSwissWeather(MeteoSwissEntity, WeatherEntity):
@@ -212,7 +241,9 @@ class MeteoSwissWeather(MeteoSwissEntity, WeatherEntity):
         _LOGGER.debug("Daily forecast has %d items", len(fcdata_out))
         return fcdata_out
 
-    def _hourly_forecast(self) -> list[Forecast] | None:
+    def _hourly_forecast(
+        self, conditions: list[HourlyCondition] | None = None
+    ) -> list[Forecast] | None:
         if not self._forecastData:
             return None
         fcdata_out: list[Forecast] = []
@@ -234,6 +265,7 @@ class MeteoSwissWeather(MeteoSwissEntity, WeatherEntity):
                     ATTR_FORECAST_NATIVE_TEMP_LOW: forecast["temperatureMin"],
                     ATTR_FORECAST_NATIVE_TEMP: forecast["temperatureMax"],
                     ATTR_FORECAST_NATIVE_PRECIPITATION: forecast["precipitationMax"],
+                    **_hourly_condition(conditions or [], forecast["time"]),
                 }
             )
         _LOGGER.debug("Hourly forecast has %d items", len(fcdata_out))
@@ -249,5 +281,18 @@ class MeteoSwissWeather(MeteoSwissEntity, WeatherEntity):
         return self._daily_forecast() or []
 
     async def async_forecast_hourly(self) -> list[Forecast]:
-        """Return the hourly forecast in native units."""
-        return self._hourly_forecast() or []
+        """Return the hourly forecast in native units.
+
+        The condition and the probability of precipitation come from the
+        detailed forecast, downloaded only when an hourly forecast is asked
+        for, and kept for a while.
+        """
+        conditions: list[HourlyCondition] = []
+        try:
+            detail = await async_get_downloads(self.hass).plz_detail(
+                self.coordinator.postcode
+            )
+            conditions = parse_hourly_conditions(detail)
+        except Exception as exc:  # Then the hourly forecast has no condition.
+            _LOGGER.debug("No hourly conditions for %s: %r", self.entity_id, exc)
+        return self._hourly_forecast(conditions) or []

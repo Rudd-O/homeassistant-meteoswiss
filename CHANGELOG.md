@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Hourly forecasts have a condition, so cards show their symbols, and the
+  probability of precipitation, both for each three hours.  They come
+  from the detailed forecast of the MeteoSwiss app, which is only
+  downloaded when an hourly forecast is shown, and kept for 30 minutes.
+  Requires hamsclientfork 0.4.0.
+
 ## 1.5.0
 
 Existing installations keep their entity IDs, unique IDs, units and

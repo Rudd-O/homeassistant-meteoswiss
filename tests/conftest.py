@@ -51,6 +51,9 @@ STATION_URL = (
 FORECAST_RE = re.compile(
     r"https://app-prod-ws\.meteoswiss-app\.ch/v2/forecast\?plz=(\d+)00.*"
 )
+PLZ_DETAIL_RE = re.compile(
+    r"https://app-prod-ws\.meteoswiss-app\.ch/v2/plzDetail\?plz=(\d+)00.*"
+)
 NOMINATIM_RE = re.compile(r"https://nominatim\.openstreetmap\.org/reverse\?.*")
 
 # name: (postal code, latitude, longitude, weather station, rain station)
@@ -112,6 +115,15 @@ def _forecast(url: str) -> tuple[int, dict[str, str], bytes]:
     return 200, {"Content-Type": "application/json"}, path.read_bytes()
 
 
+def _plz_detail(url: str) -> tuple[int, dict[str, str], bytes]:
+    match = PLZ_DETAIL_RE.match(url)
+    assert match is not None
+    path = FIXTURES / f"plzdetail_{match.group(1)}.json"
+    if not path.exists():
+        return 404, {"Content-Type": "text/plain"}, b"not recorded"
+    return 200, {"Content-Type": "application/json"}, path.read_bytes()
+
+
 def _nominatim(url: str) -> tuple[int, dict[str, str], bytes]:
     name = "nominatim_2540.json" if "lat=47.19" in url else "nominatim_4500.json"
     return 200, {"Content-Type": "application/json"}, fixture_bytes(name)
@@ -141,6 +153,7 @@ class MeteoSwissAPI:
         self.calls: list[Call] = []
         self._routes: dict[Route, Callable[[str], Answer] | Exception] = {
             FORECAST_RE: _forecast,
+            PLZ_DETAIL_RE: _plz_detail,
             NOMINATIM_RE: _nominatim,
         }
         for url, name in (

@@ -31,6 +31,9 @@ DATA_DOWNLOADS: HassKey[SharedDownloads] = HassKey(f"{DOMAIN}_downloads")
 # gets fresh data, but long enough for entries updating together.
 DATA_TTL = timedelta(seconds=60)
 STATIONS_TTL = timedelta(days=1)
+# The detailed forecast is only downloaded for hourly forecasts, which the
+# frontend asks for at every update; its symbols cover three hours each.
+PLZ_DETAIL_TTL = timedelta(minutes=30)
 
 type Rows = tuple[list[dict[str, str]], list[dict[str, str]]]
 
@@ -91,6 +94,17 @@ class SharedDownloads:
                 f"forecast {postcode}",
                 lambda: self.client.get_forecast(postcode),
                 DATA_TTL,
+            ),
+        )
+
+    async def plz_detail(self, postcode: int) -> dict[str, Any]:
+        """Return the raw detailed forecast of a postal code."""
+        return cast(
+            dict[str, Any],
+            await self._get(
+                f"detailed forecast {postcode}",
+                lambda: self.client.get_plz_detail(postcode),
+                PLZ_DETAIL_TTL,
             ),
         )
 

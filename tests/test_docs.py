@@ -37,6 +37,10 @@ def test_fixed_values() -> None:
     assert f"for {seconds:g} seconds" in _row(
         "Measurement files shared between entries"
     )
+    minutes = downloads.PLZ_DETAIL_TTL.total_seconds() / 60
+    assert f"for {minutes:g} minutes" in _row(
+        "Detailed forecast (hourly conditions) kept"
+    )
     assert downloads.STATIONS_TTL.days == 1
     assert "for one day" in _row("Station list kept")
     assert coordinator.MAX_CONTINUOUS_ERROR_TIME.total_seconds() == 3600
