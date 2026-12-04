@@ -275,12 +275,9 @@ class MeteoSwissFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                     ).split(",")[:3]
                 )
             except Exception as exc:  # The user enters them instead.
-                _LOGGER.warning(
-                    "Cannot guess the postal code of %s, %s: %r",
-                    self._lat,
-                    self._lon,
-                    exc,
-                )
+                # The position is where the user lives: debug level only.
+                _LOGGER.warning("Cannot guess the postal code: %r", exc)
+                _LOGGER.debug("Position given: %s, %s", self._lat, self._lon)
                 errors[CONF_POSTCODE] = "cannot_query_postcode"
                 errors[CONF_FORECAST_NAME] = "cannot_query_address"
                 guessed_postal_code = ""
