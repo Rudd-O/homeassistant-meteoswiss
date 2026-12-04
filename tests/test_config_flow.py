@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from typing import Any
 from unittest.mock import patch
 
@@ -303,7 +304,10 @@ async def test_postcode_cannot_be_guessed(
     }
     assert_errors_translated(result)
     assert _default(result, "postcode") == ""
-    assert "Cannot guess the postal code of 47.2088, 7.5323" in caplog.text
+    warnings = [r for r in caplog.records if r.levelno >= logging.WARNING]
+    assert any("Cannot guess the postal code" in r.getMessage() for r in warnings)
+    # Logs end up in bug reports; the position is where the user lives.
+    assert not any("47.2088" in r.getMessage() for r in warnings)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
         {"postcode": "4500", "forecast_name": "Solothurn", "update_interval": 5},
