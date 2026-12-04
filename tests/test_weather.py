@@ -17,6 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import async_get_platforms
 
 from custom_components.meteoswiss.const import DOMAIN
+from custom_components.meteoswiss.downloads import DATA_DOWNLOADS
 
 from .conftest import FORECAST_RE, LOCATIONS, RECORDED_AT, MeteoSwissAPI, fixture_bytes
 from .helpers import setup_entry
@@ -189,3 +190,42 @@ async def test_no_forecast_for_postcode(
     entity = platform.entities["weather.nowhere"]
     assert await entity.async_forecast_hourly() == []
     assert await entity.async_forecast_daily() == []
+
+
+async def _weather_as_shown(hass: HomeAssistant) -> dict[str, Any]:
+    state = hass.states.get("weather.solothurn")
+    return {
+        "state": state.state,
+        "attributes": dict(state.attributes),
+        "daily": await _forecast(hass, "weather.solothurn", "daily"),
+        "hourly": await _forecast(hass, "weather.solothurn", "hourly"),
+    }
+
+
+async def test_forecast_answered_with_xml(
+    hass: HomeAssistant,
+    meteoswiss_api: MeteoSwissAPI,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """MeteoSwiss answers some requests with XML; the weather is the same.
+
+    The XML and JSON answers were recorded at the same time.
+    """
+    freezer.move_to("2026-12-04T07:45:00+00:00")
+    shown = {}
+    for content_type, name in (
+        ("application/json", "forecast_4500_simultaneous.json"),
+        ("application/xhtml+xml", "forecast_4500_simultaneous.xml"),
+    ):
+        meteoswiss_api.replace(
+            FORECAST_RE, body=fixture_bytes(name), content_type=content_type
+        )
+        entry = await setup_entry(hass)
+        shown[content_type] = await _weather_as_shown(hass)
+        assert await hass.config_entries.async_remove(entry.entry_id)
+        await hass.async_block_till_done()
+        hass.data.pop(DATA_DOWNLOADS)  # download again for the next answer
+    from_json, from_xml = shown.values()
+    assert from_json["state"] not in ("unavailable", "unknown")
+    assert len(from_json["daily"]) == 8
+    assert from_xml == from_json

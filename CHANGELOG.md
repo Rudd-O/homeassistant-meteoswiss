@@ -31,7 +31,8 @@ history.  Requires hamsclientfork 0.3.0, which Home Assistant installs.
   Assistant's web session instead of blocking calls.
 
 ### Fixed
-- The forecast failed for some postal codes (fixed in hamsclientfork).
+- The forecast failed with `JSONDecodeError` when MeteoSwiss answered
+  with XML instead of JSON; hamsclientfork 0.3.0 reads either.
 - Setup flow: errors that were not shown or not translated, crashes with
   a precipitation station but no weather station or without any weather
   station, the "no station" option of the precipitation list, and a clean
