@@ -51,3 +51,20 @@ def test_yaml_keys() -> None:
     keys = {str(key) for key in CONFIG_SCHEMA.schema[const.DOMAIN].schema}
     for key in keys:
         assert f"`{key}`" in README, key
+
+
+def test_marketplace_link_opens_this_repository() -> None:
+    import json
+
+    manifest = json.loads(
+        (
+            Path(__file__).parent.parent / "custom_components/meteoswiss/manifest.json"
+        ).read_text()
+    )
+    owner, repository = manifest["documentation"].split("github.com/")[1].split("/")
+    link = (
+        "https://my.home-assistant.io/redirect/marketplace_repository/"
+        f"?owner={owner}&repository={repository}&category=integration"
+    )
+    assert link in README
+    assert f"`{owner}/{repository}`" in README

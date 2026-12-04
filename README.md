@@ -27,36 +27,38 @@ Requires Home Assistant 2026.7 or newer.
 
 ## Installation
 
-### Removal of the obsolete integration
+Home Assistant 2026.11 and newer install custom integrations with the
+built-in Marketplace, which replaced HACS; use HACS on 2026.7 to 2026.10.
 
-*You only need to do this if you had either Websylv's integration
-or an older version of this integration installed and setup.*
+### With the Marketplace (Home Assistant 2026.11 and newer)
 
-* Remove the old integration from your HACS integrations screen.
-  * Go into the integration within the HACS integrations screen.
-  * Click on the three dots menu at the upper right corner.
-  * Select *Remove*.
-* Remove the repository from your HACS setup.
-  * In the HACS integration screen, click the three dots menu.
-  * Delete the integration from the *Custom repositories* dialog.
-* Remove the config entry.
-  * Write down the names you have given to your existing weather and
-    sensor entities.
-  * In the Devices & Services settings screen, locate the integration
-    configuration entry, then click its three-dots menu.
-  * Select *Delete*.
-* Stop Home Assistant.
-* Change into your Home Assistant configuration directory.
-* Verify the folder `custom_components/meteo-swiss` is nonexistent
-  under the Home Assistant configuration directory.  Note the dash!
-* Start Home Assistant.
-* Proceed with installation.
-  * Once you get to the setup stage, when you are asked for the
-    names of the weather and sensor entities, re-use the same
-    names you used before.  Your statistics will then be preserved
-    from the old entities managed by the old integration.
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Rudd-O&repository=homeassistant-meteoswiss&category=integration)
 
-### Installation of the updated integration
+The button above does steps 1 to 3 for you.
+
+1. Go to *Settings → Marketplace*.  Adding a repository needs a
+   connection to GitHub; if the Marketplace asks for it, follow its
+   prompt to sign in to GitHub.
+2. Select *Add from link* (upper right).  Under *GitHub link*, enter
+   `Rudd-O/homeassistant-meteoswiss` and select *Add*.  If you are asked
+   for the type, choose *Integration* and select *Add* again.
+3. Open the repository and select *Install*, then *Install* again in the
+   dialog.  The Marketplace tells you that the repository was not
+   reviewed by the Home Assistant project.
+4. If Home Assistant needs a restart, a repair under *Settings → System →
+   Repairs* asks for it.  Then set up the integration as described
+   under [Setup](#setup).
+
+Updates appear under *Settings → Updates*.  To also get pre-releases,
+for instance to help test a new version: in *Settings → Devices &
+services → Marketplace*, open the device of this repository, enable the
+entity *Pre-release* and turn it on.
+
+If you installed the integration with HACS, the Marketplace takes it
+over when you update Home Assistant to 2026.11; it stays installed and
+keeps getting updates.
+
+### With HACS (Home Assistant 2026.7 to 2026.10)
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 
@@ -87,6 +89,39 @@ Copy the folder `custom_components/meteoswiss` of this repository into
 the `custom_components` folder of your Home Assistant configuration
 directory, and restart Home Assistant.  Home Assistant installs the
 library the integration needs, `hamsclientfork`, at the next start.
+
+
+### Coming from websylv's integration
+
+*Only if you used websylv's "Meteo Swiss" integration, or a version of
+this integration from before it had unique IDs.  To update a version
+1.x, just install the new version: entity IDs and history are kept.*
+
+* Uninstall the old integration.  In the Marketplace: open its
+  repository, then the three-dots menu and *Uninstall*.  In HACS:
+  * Go into the integration within the HACS integrations screen.
+  * Click on the three dots menu at the upper right corner.
+  * Select *Remove*.
+* Remove the repository.  In the Marketplace: *Add from link*, then
+  remove it under *Added from links*.  In HACS:
+  * In the HACS integration screen, click the three dots menu.
+  * Delete the integration from the *Custom repositories* dialog.
+* Remove the config entry.
+  * Write down the names you have given to your existing weather and
+    sensor entities.
+  * In the Devices & Services settings screen, locate the integration
+    configuration entry, then click its three-dots menu.
+  * Select *Delete*.
+* Stop Home Assistant.
+* Change into your Home Assistant configuration directory.
+* Verify the folder `custom_components/meteo-swiss` is nonexistent
+  under the Home Assistant configuration directory.  Note the dash!
+* Start Home Assistant.
+* Proceed with installation.
+  * Once you get to the setup stage, when you are asked for the
+    names of the weather and sensor entities, re-use the same
+    names you used before.  Your statistics will then be preserved
+    from the old entities managed by the old integration.
 
 ## Setup
 
@@ -242,8 +277,9 @@ stops updating, does not show its last value as current forever.
 2. In the three-dots menu of each entry, choose *Delete*.
 3. If you had configured MeteoSwiss in `configuration.yaml`, remove that
    configuration, or it will be imported again at the next start.
-4. Optionally, remove the integration from HACS and restart Home
-   Assistant.
+4. Optionally, uninstall the integration: in the Marketplace, open the
+   repository, then the three-dots menu and *Uninstall* (with HACS, its
+   *Remove*), and restart Home Assistant.
 
 ## How to create a sensor that has the weather forecast data
 
@@ -399,15 +435,15 @@ and the names you chose.
 This was forked from https://github.com/websylv/homeassistant-meteoswiss because
 the original author is unresponsive and the original integration was
 broken beyond fixing.  Use this in your Home Assistant by deleting
-the original integration, then adding this as a custom HACS repo, and
-then reinstalling the integration through this repository.
+the original integration, then adding this repository in the
+Marketplace (or HACS), and installing the integration from it.
 
 ### How to migrate away from websylv's integration
 
 1. First remove any successfully-setup "Meteo Swiss" (note the space) integrations.
-2. Remove the integration itself from HACS.
+2. Uninstall the old integration in the Marketplace (or HACS).
 3. Remove the YAML config you might have been using before.
-4. Add this repository as a custom integration repo in HACS, then install it to your Home Assistant.  See above for installation instructions.
+4. Add this repository in the Marketplace (or HACS), then install the integration.  See above for installation instructions.
 5. Restart Home Assistant.
 6. Now you can add the integration in Devices & Settings.  See above for setup instructions.
 
@@ -434,4 +470,6 @@ change that fails it would break existing installations.
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).  To release, set
 `version` in `custom_components/meteoswiss/manifest.json`, add the
 changes to the changelog and publish a GitHub release with the tag
-`vX.Y.Z`; HACS offers it to users.
+`vX.Y.Z`; the Marketplace (and HACS) offers it to users.  Mark test
+versions as *pre-release* on GitHub: only users who turned on
+*Pre-release* for this repository get them.
